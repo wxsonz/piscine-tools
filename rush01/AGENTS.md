@@ -5,7 +5,7 @@ skyscraper). It builds and judges a team's turn-in and names the approach of
 each part of their code. The plan is `PLAN.md`; read §1–§4 before any code.
 
 ## Code design
-Follow the Code Book: `~/_research/software/10_me/14_code-book/14.00-read-me-first.md`
+Follow the Code Book: `~/_research/software/me/code-book.md`
 (read it first, then the chapters it names; cite rule IDs in plans and
 reports). Kind: **none** (a Python tool with a plain JS/CSS web page).
 Check command: `python3 rush01/tests/run.py` (`--quick`, `--no-browser`).
