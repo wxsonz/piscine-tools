@@ -1,5 +1,8 @@
 # Handoff: rush tools → the 42 iMac session
 
+> Written 2026-11-16. The layout below changed on 2026-11-24: see `README.md`
+> (`common/` is now `creader/ cview/ ctrace/ look/`; rush00 is split by job).
+
 For the Claude session on the 42 Bangkok iMac. The user will fetch the **rush
 subject PDF** there and wants you to update the tool to match it. This note is
 the context you don't have; the laptop session that built the tool wrote it

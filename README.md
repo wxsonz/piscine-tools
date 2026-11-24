@@ -1,0 +1,19 @@
+# rush
+Tools that evaluate C Piscine rush projects: build, judge, explain the code.
+
+Run: `./rush00/tool/rush00 serve --open` (4242), `./rush01/tool/rush01 serve
+--open` (4243)
+Check everything: `python3 check/run.py` (`--rules`, `--quick`, `--flags`)
+
+Rules before each commit (optional, once per clone):
+`git config core.hooksPath .githooks`
+
+Layout:
+- `check/`: check the repo against the Code Book
+- `creader/`: read Norm-style C; `cview/`: draw it; `ctrace/`: trace it (gdb)
+- `gitclone/`: get a team from a git URL
+- `look/`: fonts and style sheets every tool shares
+- `rush00/`, `rush01/`, `rush02/`: one tool per rush: `tool/`, `tests/`
+- `tests/`: the tests of the root folders
+
+Rules: `AGENTS.md`. Why things are the way they are: `decisions/`.

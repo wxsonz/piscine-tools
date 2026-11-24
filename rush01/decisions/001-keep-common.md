@@ -1,5 +1,5 @@
 # 001 Keep `common/` as it is until after Monday
-Status: accepted
+Status: replaced by /decisions/001-common-split-by-job.md
 Date: 2026-11-22
 
 ## Context

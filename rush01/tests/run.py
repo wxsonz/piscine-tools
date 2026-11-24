@@ -6,12 +6,12 @@
   --quick       skip slow tests (tests read RUSH01_QUICK=1)
   --no-browser  skip browser tests (tests read RUSH01_NO_BROWSER=1)
 
-Folders: structure, puzzle, judge, detect, web, corpus.
+Folders: structure, subject, puzzle, judge, detect, crosscheck, terminal, web,
+corpus.
 """
 
 import importlib
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -20,52 +20,18 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUSH01 = os.path.dirname(HERE)
 TOOL = os.path.join(RUSH01, "tool")
-COMMON = os.path.join(os.path.dirname(RUSH01), "common")
-FOLDERS = ["puzzle", "judge", "detect", "web"]
-CORE = ["puzzle", "judge", "detect"]
+ROOT = os.path.dirname(RUSH01)
+FOLDERS = ["subject", "puzzle", "judge", "detect", "crosscheck", "terminal", "web"]
 ALL = ["structure"] + FOLDERS + ["corpus"]
 
-sys.path[:0] = [TOOL, COMMON]
+sys.path[:0] = [TOOL, ROOT]
+
+from check import check_open_repo, check_rules  # noqa: E402
 
 
 def check_structure():
-    """SHAPE-2 contracts, SHAPE-3 published-only imports, CODE-11 no print."""
-    errors = []
-    # 1. every folder has a contract
-    for f in FOLDERS:
-        if not os.path.isfile(os.path.join(TOOL, f, "CONTRACT.md")):
-            errors.append(f"tool/{f}/CONTRACT.md missing")
-    if not os.path.isfile(os.path.join(HERE, "corpus", "CONTRACT.md")):
-        errors.append("tests/corpus/CONTRACT.md missing")
-    # 2. no import of another folder's inner module
-    inner = re.compile(r"^\s*(?:from|import)\s+(%s)\.(\w+)" % "|".join(FOLDERS), re.M)
-    for root in (TOOL, HERE):
-        for dirpath, _, files in os.walk(root):
-            for name in files:
-                if not name.endswith(".py") and name != "rush01":
-                    continue
-                path = os.path.join(dirpath, name)
-                rel = os.path.relpath(path, RUSH01)
-                owner = rel.split(os.sep)[1] if rel.count(os.sep) >= 2 else ""
-                with open(path, encoding="utf-8", errors="replace") as fh:
-                    src = fh.read()
-                for m in inner.finditer(src):
-                    if m.group(1) != owner:
-                        errors.append(f"{rel}: imports {m.group(1)}.{m.group(2)} "
-                                      f"(use `from {m.group(1)} import ...`)")
-    # 3. the core never prints
-    for f in CORE:
-        folder = os.path.join(TOOL, f)
-        for dirpath, _, files in os.walk(folder):
-            for name in files:
-                if not name.endswith(".py"):
-                    continue
-                path = os.path.join(dirpath, name)
-                with open(path, encoding="utf-8", errors="replace") as fh:
-                    for no, line in enumerate(fh, 1):
-                        if re.match(r"\s*print\(", line):
-                            errors.append(f"{os.path.relpath(path, RUSH01)}:{no}: print() in the core")
-    return errors
+    """The Code Book rules on the whole repo: check/ (PROOF-4)."""
+    return check_rules(check_open_repo(ROOT))
 
 
 def run_unittests(folder):
@@ -129,10 +95,10 @@ def check_corpus():
         puzzle = importlib.import_module("puzzle")
         judge = importlib.import_module("judge")
         detect = importlib.import_module("detect")
-        rush01 = importlib.import_module("rush01_wiring")
+        subject_folder = importlib.import_module("subject")
     except ImportError as e:
         return errors + [f"corpus: skipped the tool comparison ({e})"]
-    subject = rush01.read_subject(os.path.join(TOOL, "subject.txt"))
+    subject = subject_folder.subject_read(os.path.join(TOOL, "subject.txt"))
     bank = puzzle.puzzle_load_bank(os.path.join(TOOL, "puzzle", "bank"))
     if os.environ.get("RUSH01_QUICK"):
         bank = [e for e in bank if e["group"] not in ("slow4", "nosol4-deep", "bonusN")]

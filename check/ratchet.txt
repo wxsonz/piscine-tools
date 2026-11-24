@@ -1,0 +1,10 @@
+# Lines over 100 columns that were here when the rule was turned on
+# (decisions/003). A count may only go down; new files start at 0.
+ctrace/ctrace_run.py 2
+cview/cview_fragments.py 13
+cview/cview_page.py 22
+rush00/tool/judge/judge_team.py 20
+rush00/tool/report/report_html.py 45
+rush00/tool/subject/subject_pdf.py 1
+rush00/tool/terminal/terminal_print.py 5
+rush00/tool/web/web_server.py 2
