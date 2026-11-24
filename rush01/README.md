@@ -10,6 +10,8 @@ Check everything: `python3 rush01/tests/run.py` (`--quick`, `--no-browser`).
 
 Layout:
 - `tool/rush01_wiring.py`: the wiring file + CLI (`tool/rush01` launches it)
+- `tool/subject/`: read subject.txt; `tool/terminal/`: print;
+  `tool/crosscheck/`: timing against the solving tier
 - `tool/puzzle/`: solve, make and diagnose puzzles; `bank/` the test puzzles
 - `tool/judge/`: build a team and judge it against the bank
 - `tool/detect/`: name the approach of each part

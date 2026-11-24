@@ -10,7 +10,6 @@ signal + 1 per supporting one, with one evidence line per signal and a plain
 
 import re
 
-from .detect_hits import where
 from .detect_read import read_int
 from .detect_rules_data import (rule_data_bits, rule_data_cand,
                                 rule_data_char, rule_data_flat,

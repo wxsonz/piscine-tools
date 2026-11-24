@@ -1,5 +1,5 @@
 /* Dashboard + visualizer chrome. Tokens, fonts, buttons, pills and panels come
-   from skin.css (a link to rush/common/skin.css, shared with the reports). */
+   from skin.css (a link to look/skin.css, shared with the reports). */
 @import url("skin.css");
 
 .wrap{max-width:1360px;margin:0 auto;padding:0 28px 96px}

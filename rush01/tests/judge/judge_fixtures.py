@@ -14,8 +14,8 @@ import types
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUSH01 = os.path.dirname(os.path.dirname(HERE))
 TOOL = os.path.join(RUSH01, "tool")
-COMMON = os.path.join(os.path.dirname(RUSH01), "common")
-for _path in (COMMON, TOOL):
+ROOT = os.path.dirname(RUSH01)
+for _path in (ROOT, TOOL):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 

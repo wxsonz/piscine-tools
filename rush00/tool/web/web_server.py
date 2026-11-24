@@ -15,7 +15,6 @@ import os
 import queue
 import re
 import shutil
-import subprocess
 import threading
 import time
 import traceback
@@ -23,7 +22,12 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
-import ctrace as rtrace  # rush/common/ctrace.py (on sys.path via rush00)
+from creader import creader_parse_file
+from gitclone import gitclone_fetch, gitclone_is_url, gitclone_name
+from judge import Team
+from subject import subject_render
+from teams import (RUSH_FILE, teams_find_ex_dir, teams_load_meta,
+                   teams_save_meta)
 
 WWW = os.path.join(os.path.dirname(os.path.realpath(__file__)), "www")
 MAX_BODY = 60 * 1024 * 1024
@@ -33,9 +37,9 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".ttf": "font/ttf", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"}
 
 
-class App:
-    def __init__(self, R, port):
-        self.R = R
+class WebApp:
+    def __init__(self, app, port):
+        self.app = app
         self.port = port
         self.status = {}        # team -> queued|running|cloning|done|skipped|error
         self.errors = {}
@@ -44,7 +48,7 @@ class App:
         self.lock = threading.Lock()
         self.trace_cache = {}
         self.trace_lock = threading.Lock()
-        self.state_file = os.path.join(R.REPORT_DIR, ".state.json")
+        self.state_file = os.path.join(app.report_dir_abs, ".state.json")
         try:
             with open(self.state_file) as f:
                 self.sigs = json.load(f)
@@ -53,15 +57,15 @@ class App:
 
     # ---------------------------------------------------------------- teams
     def team_names(self):
-        if not os.path.isdir(self.R.REPO_DIR):
+        if not os.path.isdir(self.app.repo_dir_abs):
             return []
-        return [d for d in sorted(os.listdir(self.R.REPO_DIR))
-                if not d.startswith(".") and os.path.isdir(os.path.join(self.R.REPO_DIR, d))]
+        return [d for d in sorted(os.listdir(self.app.repo_dir_abs))
+                if not d.startswith(".") and os.path.isdir(os.path.join(self.app.repo_dir_abs, d))]
 
     def team_path(self, name):
         if not TEAM_NAME.match(name or ""):
             raise ValueError("bad team name")
-        return os.path.join(self.R.REPO_DIR, name)
+        return os.path.join(self.app.repo_dir_abs, name)
 
     def newest_mtime(self, name):
         m = 0
@@ -74,14 +78,27 @@ class App:
                     pass
         return m
 
+    def tool_mtime(self):
+        """The newest .py of the tool: a changed tool re-evaluates every team."""
+        newest = 0
+        for top in (self.app.tool_dir_abs,
+                    os.path.join(self.app.root_dir_abs, "creader"),
+                    os.path.join(self.app.root_dir_abs, "cview")):
+            for dp, dns, fns in os.walk(top):
+                dns[:] = [d for d in dns if d != "www"]
+                for f in fns:
+                    if f.endswith(".py"):
+                        newest = max(newest, os.stat(os.path.join(dp, f)).st_mtime_ns)
+        return newest
+
     def sig(self, name, meta):
         def mt(p):
             try:
                 return os.stat(p).st_mtime_ns
             except OSError:
                 return 0
-        tool = max(mt(self.R.__file__), mt(os.path.join(self.R.ROOT_DIR, "common", "codemap.py")))
-        return (f"{self.newest_mtime(name)}|{mt(self.R.SUBJECT)}|{tool}|"
+        tool = self.tool_mtime()
+        return (f"{self.newest_mtime(name)}|{mt(self.app.subject_path_abs)}|{tool}|"
                 f"{json.dumps(meta.get(name, {}), sort_keys=True)}")
 
     def set(self, name, st, err=None):
@@ -103,7 +120,7 @@ class App:
         while True:
             name = self.q.get()
             self.set(name, "running")
-            meta = self.R.load_teams_file()
+            meta = teams_load_meta(self.app.repo_dir_abs)
             s = None
             try:
                 path = self.team_path(name)
@@ -112,20 +129,20 @@ class App:
                         self.status.pop(name, None)
                     continue
                 s = self.sig(name, meta)
-                S = self.R.Subject.load()
-                if not self.R.find_ex_dir(path, S.cfg["dir"]):
+                S = self.app.load_subject()
+                if not teams_find_ex_dir(path, S.cfg["dir"]):
                     self.drop_reports(name)
                     self.set(name, "skipped", "no rushNN.c anywhere in this folder")
                 else:
-                    self.R.evaluate(path, S, None, None, True, meta)
-                    self.R.write_index(S)
+                    self.app.evaluate(path, S, None, None, True, meta)
+                    self.app.write_index(S)
                     self.set(name, "done")
             except Exception:  # noqa: BLE001
                 self.set(name, "error", traceback.format_exc())
             if s:
                 self.sigs[name] = s
                 try:
-                    os.makedirs(self.R.REPORT_DIR, exist_ok=True)
+                    os.makedirs(self.app.report_dir_abs, exist_ok=True)
                     with open(self.state_file, "w") as f:
                         json.dump(self.sigs, f)
                 except OSError:
@@ -134,7 +151,7 @@ class App:
     def scanner(self):
         while True:
             try:
-                meta = self.R.load_teams_file()
+                meta = teams_load_meta(self.app.repo_dir_abs)
                 now = time.time_ns()
                 for name in self.team_names():
                     if self.status.get(name) in ("queued", "running", "cloning"):
@@ -150,21 +167,21 @@ class App:
     def drop_reports(self, name):
         for ext in (".html", ".json"):
             try:
-                os.remove(os.path.join(self.R.REPORT_DIR, name + ext))
+                os.remove(os.path.join(self.app.report_dir_abs, name + ext))
             except OSError:
                 pass
 
     def summary(self, name):
         try:
-            with open(os.path.join(self.R.REPORT_DIR, name + ".json"), encoding="utf-8") as f:
+            with open(os.path.join(self.app.report_dir_abs, name + ".json"), encoding="utf-8") as f:
                 return json.load(f)
         except (OSError, ValueError):
             return None
 
     # ---------------------------------------------------------------- api
     def api_state(self):
-        S = self.R.Subject.load()
-        meta = self.R.load_teams_file()
+        S = self.app.load_subject()
+        meta = teams_load_meta(self.app.repo_dir_abs)
         teams = []
         for name in self.team_names():
             with self.lock:
@@ -177,7 +194,7 @@ class App:
             rushes[n] = {"pattern": ["".join(r) for r in d["pattern"]] if d["pattern"] else None,
                          "notes": d["notes"], "examples": len(d["valid_examples"]),
                          "generate": d["generate"]}
-        return {"teams": teams, "repo": self.R.REPO_DIR,
+        return {"teams": teams, "repo": self.app.repo_dir_abs,
                 "subject": {"loaded": S.loaded, "cfg": S.cfg, "rushes": rushes, "notes": S.notes}}
 
     def api_upload(self, body):
@@ -211,29 +228,22 @@ class App:
         if leader is not None or rush is not None:
             if rush not in (None, "") and not str(rush).isdigit():
                 raise ValueError("rush must be a number")
-            self.R.save_team_meta(name, leader, rush)
+            teams_save_meta(self.app.repo_dir_abs, name, leader, rush)
 
     def api_add(self, body):
         url = (body.get("url") or "").strip()
-        if not self.R.is_url(url):
+        if not gitclone_is_url(url):
             raise ValueError("that does not look like a git URL")
         name = (body.get("team") or "").strip() or \
-            re.sub(r"\.git$", "", url.rstrip("/").split("/")[-1].split(":")[-1])
+            gitclone_name(url)
         dest = self.team_path(name)
         self.set(name, "cloning")
         self.save_meta(name, body)
 
         def job():
-            if os.path.exists(dest):
-                rc = subprocess.run(["git", "-C", dest, "pull", "--ff-only", "-q"],
-                                    capture_output=True, text=True, timeout=120)
-            else:
-                os.makedirs(self.R.REPO_DIR, exist_ok=True)
-                rc = subprocess.run(["git", "clone", "-q", url, dest], capture_output=True,
-                                    text=True, timeout=300,
-                                    env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
-            if rc.returncode != 0:
-                self.set(name, "error", "git: " + (rc.stderr or rc.stdout).strip())
+            error = gitclone_fetch(self.app.repo_dir_abs, url, name)
+            if error:
+                self.set(name, "error", error)
             else:
                 self.set(name, "new")
                 self.enqueue(name)
@@ -243,7 +253,7 @@ class App:
     def trash(self, name):
         src = self.team_path(name)
         if os.path.exists(src):
-            tdir = os.path.join(self.R.REPO_DIR, ".trash")
+            tdir = os.path.join(self.app.repo_dir_abs, ".trash")
             os.makedirs(tdir, exist_ok=True)
             shutil.move(src, os.path.join(tdir, f"{name}-{time.strftime('%Y%m%d-%H%M%S')}"))
         self.drop_reports(name)
@@ -257,13 +267,12 @@ class App:
         n = int(qs.get("rush", ["-1"])[0])
         x = max(-5, min(int(qs.get("x", ["5"])[0]), 40))
         y = max(-5, min(int(qs.get("y", ["3"])[0]), 30))
-        R = self.R
-        S = R.Subject.load()
-        ex = R.find_ex_dir(path, S.cfg["dir"])
+        S = self.app.load_subject()
+        ex = teams_find_ex_dir(path, S.cfg["dir"])
         if not ex:
             raise ValueError("no rushNN.c in this team")
         files = sorted(os.listdir(ex))
-        rfs = [f for f in files if R.RUSH_FILE.match(f)]
+        rfs = [f for f in files if RUSH_FILE.match(f)]
         rf = f"rush{n:02d}.c" if n >= 0 else rfs[0]
         if rf not in rfs:
             raise ValueError(f"{rf} not turned in")
@@ -271,23 +280,23 @@ class App:
         with self.trace_lock:
             if key in self.trace_cache:
                 return self.trace_cache[key]
-        t = R.Team(path, S)
+        t = Team(path, S)
         try:
             t.ex = ex
-            t.parsed = [R.cm.parse_file(os.path.join(ex, f)) for f in files if f.endswith(".c")]
-            entry = t._entry(rf)
+            t.parsed = [creader_parse_file(os.path.join(ex, f)) for f in files if f.endswith(".c")]
+            entry = t.entry(rf)
         finally:
             t.cleanup()
         if not entry:
             raise ValueError(f"no rush(int x, int y)-shaped function in {rf}")
-        helpers = [f for f in files if f.endswith(".c") and not R.RUSH_FILE.match(f)
+        helpers = [f for f in files if f.endswith(".c") and not RUSH_FILE.match(f)
                    and f not in ("main.c", "ft_putchar.c")]
         srcs = [f for f in ("ft_putchar.c",) if f in files] + [rf] + helpers
-        res = rtrace.trace(ex, srcs, entry.name, [x, y])
+        res = self.app.trace(ex, srcs, entry.name, [x, y])
         res["team"], res["rush"], res["rush_file"] = name, int(rf[4:6]), rf
         res["rush_files"] = rfs
         spec = S.expected_for(int(rf[4:6]))
-        res["expected"] = R.render(spec["pattern"], x, y) if spec and spec["pattern"] else None
+        res["expected"] = subject_render(spec["pattern"], x, y) if spec and spec["pattern"] else None
         with self.trace_lock:
             if len(self.trace_cache) > 200:
                 self.trace_cache.clear()
@@ -295,7 +304,7 @@ class App:
         return res
 
 
-def make_handler(app):
+def web_handler(app):
     class H(BaseHTTPRequestHandler):
         server_version = "rush00"
 
@@ -333,7 +342,7 @@ def make_handler(app):
                 if p.startswith("/report/"):
                     name = p[8:]
                     app.team_path(name)
-                    rp = os.path.join(app.R.REPORT_DIR, name + ".html")
+                    rp = os.path.join(app.app.report_dir_abs, name + ".html")
                     if not os.path.exists(rp):
                         return self.send(404, "<p>not evaluated yet — <a href='/'>back</a></p>",
                                          "text/html")
@@ -406,15 +415,15 @@ def make_handler(app):
     return H
 
 
-def serve(R, port=4242, open_browser=False):
-    os.makedirs(R.REPO_DIR, exist_ok=True)
-    os.makedirs(R.REPORT_DIR, exist_ok=True)
-    app = App(R, port)
-    threading.Thread(target=app.worker, daemon=True).start()
-    threading.Thread(target=app.scanner, daemon=True).start()
-    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app))
+def web_serve(app, port=4242, open_browser=False):
+    os.makedirs(app.repo_dir_abs, exist_ok=True)
+    os.makedirs(app.report_dir_abs, exist_ok=True)
+    state = WebApp(app, port)
+    threading.Thread(target=state.worker, daemon=True).start()
+    threading.Thread(target=state.scanner, daemon=True).start()
+    srv = ThreadingHTTPServer(("127.0.0.1", port), web_handler(state))
     url = f"http://localhost:{port}/"
-    print(f"rush00 visualizer → {url}\n  teams folder: {R.REPO_DIR}\n  Ctrl-C to stop")
+    print(f"rush00 visualizer → {url}\n  teams folder: {app.repo_dir_abs}\n  Ctrl-C to stop")
     if open_browser:
         webbrowser.open(url)
     try:

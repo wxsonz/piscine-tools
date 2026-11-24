@@ -1,4 +1,4 @@
-# Runs inside gdb:  gdb -q -nx -batch -x gdbtrace.py   (config in $RUSHTRACE_CFG)
+# Runs inside gdb:  gdb -q -nx -batch -x ctrace_gdb.py   (config in $RUSHTRACE_CFG)
 #
 # Steps the student's code line by line from the entry function and writes a
 # JSON timeline. Each step has the line about to run, the user call stack
@@ -163,16 +163,18 @@ def eval_cond(cond, f):
         return None
 
 
-ARCH = ""
-REGS = ("$rdi", "$rsi", "$rdx")
-
-
 class Write(gdb.Breakpoint):
+    """Records every write(); regs hold its three arguments on this CPU."""
+
+    def __init__(self, regs):
+        super().__init__("write", internal=True)
+        self.regs = regs
+
     def stop(self):
         try:
-            fd = int(gdb.parse_and_eval(REGS[0]))
-            buf = int(gdb.parse_and_eval(REGS[1]))
-            n = int(gdb.parse_and_eval(REGS[2]))
+            fd = int(gdb.parse_and_eval(self.regs[0]))
+            buf = int(gdb.parse_and_eval(self.regs[1]))
+            n = int(gdb.parse_and_eval(self.regs[2]))
             if fd in (1, 2) and 0 < n <= 65536:
                 data = bytes(gdb.selected_inferior().read_memory(buf, n)).decode("latin-1")
                 rec = {"fd": fd, "d": data, "stack": user_stack(False)}
@@ -186,7 +188,6 @@ class Write(gdb.Breakpoint):
 
 
 def main():
-    global ARCH, REGS
     gdb.execute(f"file {CFG['exe']}", to_string=True)
     gdb.execute(f"set args {' '.join(str(a) for a in CFG['args'])}", to_string=True)
     try:
@@ -195,10 +196,11 @@ def main():
         pass
     gdb.Breakpoint(CFG["entry"], internal=True)
     gdb.execute("starti", to_string=True)
-    ARCH = gdb.selected_inferior().architecture().name()
-    if "aarch64" in ARCH:
-        REGS = ("$x0", "$x1", "$x2")
-    Write("write", internal=True)
+    regs = ("$rdi", "$rsi", "$rdx")
+    arch = gdb.selected_inferior().architecture().name()
+    if "aarch64" in arch:
+        regs = ("$x0", "$x1", "$x2")
+    Write(regs)
     gdb.execute("continue", to_string=True)
 
     truncated = False
@@ -242,7 +244,7 @@ def main():
         except gdb.error:
             pass
     out = {"steps": steps, "exit": state["exit"], "signal": state["signal"],
-           "truncated": truncated, "arch": ARCH}
+           "truncated": truncated, "arch": arch}
     with open(CFG["out"], "w") as fh:
         json.dump(out, fh)
 

@@ -2,17 +2,17 @@
    House system from ~/_research/design: 13.01 fluent-editorial, 12.02 tokens.
    Dark luminous by default when the system is dark; light studio otherwise.
    One accent (cobalt). ok / bad / warn are meanings, not decoration.
-   Fonts ship as files in rush00/tool/www/fonts (OFL). The second url() in each
+   Fonts ship as files in look/fonts (OFL). The second url() in each
    src is for reports opened straight from disk (rush00/reports/*.html). */
 
 @font-face{font-family:"Inter";font-weight:100 900;font-display:swap;
-  src:url(/www/fonts/Inter-Variable.ttf) format("truetype"),url(../tool/www/fonts/Inter-Variable.ttf) format("truetype")}
+  src:url(/www/fonts/Inter-Variable.ttf) format("truetype"),url(../tool/web/www/fonts/Inter-Variable.ttf) format("truetype")}
 @font-face{font-family:"Instrument Serif";font-weight:400;font-display:swap;
-  src:url(/www/fonts/InstrumentSerif-Regular.ttf) format("truetype"),url(../tool/www/fonts/InstrumentSerif-Regular.ttf) format("truetype")}
+  src:url(/www/fonts/InstrumentSerif-Regular.ttf) format("truetype"),url(../tool/web/www/fonts/InstrumentSerif-Regular.ttf) format("truetype")}
 @font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;
-  src:url(/www/fonts/InstrumentSerif-Italic.ttf) format("truetype"),url(../tool/www/fonts/InstrumentSerif-Italic.ttf) format("truetype")}
+  src:url(/www/fonts/InstrumentSerif-Italic.ttf) format("truetype"),url(../tool/web/www/fonts/InstrumentSerif-Italic.ttf) format("truetype")}
 @font-face{font-family:"JetBrains Mono";font-weight:100 800;font-display:swap;
-  src:url(/www/fonts/JetBrainsMono-Variable.ttf) format("truetype"),url(../tool/www/fonts/JetBrainsMono-Variable.ttf) format("truetype")}
+  src:url(/www/fonts/JetBrainsMono-Variable.ttf) format("truetype"),url(../tool/web/www/fonts/JetBrainsMono-Variable.ttf) format("truetype")}
 
 /* ---- tokens: light studio -------------------------------------------- */
 :root{

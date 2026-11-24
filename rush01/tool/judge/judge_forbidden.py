@@ -9,7 +9,7 @@ import os
 import re
 import shutil
 
-import codemap
+from creader import creader_parse_file
 
 from .judge_process import run_capped
 
@@ -43,7 +43,7 @@ def check_forbidden(copy_abs, files, binary_abs, allowed):
     parsed = []
     for rel in files["sources"] + files["headers"]:
         try:
-            parsed.append((rel, codemap.parse_file(os.path.join(copy_abs, rel))))
+            parsed.append((rel, creader_parse_file(os.path.join(copy_abs, rel))))
         except Exception as e:  # untrusted code: a tokenizer crash is a note
             notes.append(f"could not read {rel}: {e}")
     defined = set()

@@ -4,6 +4,8 @@
 Read a team's C source and name the approach of each part (parse, data,
 solve, print), with evidence.
 
+Kind: edge
+
 ## Owns
 `tool/detect/*.py`, `tests/detect/`.
 
@@ -16,9 +18,8 @@ solve, print), with evidence.
   of them, tier 3 included as text).
 
 ## Uses
-`common/codemap.py` (read-only): `parse_file`, `Parsed`, `Func`,
-`build_graph(..., externals="*")`, `attach_authors`. Its gaps are worked
-around here (PLAN.md §7.1), never fixed in `common/`.
+- `creader/`: `Parsed`, `CTRL`, `TYPES`, `creader_build_graph`,
+  `creader_attach_authors`. Its gaps are worked around here (PLAN.md §7.1).
 
 ## Behaviours (one test each; tests use small C snippets written in the test)
 - **B1** Each parse / data / print entry and each tier 0–3 solve entry is

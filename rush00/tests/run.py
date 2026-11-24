@@ -16,8 +16,6 @@ For each team:
      the team loads without JS errors and its map has one cell per printed char
 """
 
-import importlib.machinery
-import importlib.util
 import json
 import os
 import re
@@ -26,7 +24,9 @@ import subprocess
 import sys
 import tempfile
 import threading
+import unittest
 from concurrent.futures import ThreadPoolExecutor
+from http.server import ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 BASE = os.path.dirname(HERE)
@@ -38,13 +38,12 @@ os.environ["RUSH00_REPORTS"] = REPORTS
 os.environ["RUSH00_REPO"] = TEAMS
 
 sys.dont_write_bytecode = True
-_loader = importlib.machinery.SourceFileLoader("rush00", os.path.join(BASE, "tool", "rush00"))
-_spec = importlib.util.spec_from_loader("rush00", _loader)
-R = importlib.util.module_from_spec(_spec)
-sys.modules["rush00"] = R
-_loader.exec_module(R)
-sys.path.insert(0, os.path.join(BASE, "tool"))
-import ctrace  # noqa: E402  (rush/common, on sys.path via rush00)
+sys.path[:0] = [os.path.join(BASE, "tool"), os.path.dirname(BASE)]
+import rush00_wiring  # noqa: E402
+from ctrace import ctrace_run  # noqa: E402
+from judge import Team  # noqa: E402
+from subject import Subject  # noqa: E402
+from teams import RUSH_FILE  # noqa: E402
 
 TRACE_SIZES = [(5, 3), (1, 1), (1, 5), (6, 5), (0, 3)]
 TTY = sys.stdout.isatty()
@@ -102,10 +101,10 @@ def check_team(name):
     exp = read_expect(name)
     path = os.path.join(TEAMS, name)
     res = {"team": name, "expect": exp, "problems": [], "notes": []}
-    S = R.Subject.load()
+    S = Subject.load(rush00_wiring.SUBJECT)
     meta_rush = exp["rush"]
     # 1. evaluator
-    team = R.Team(path, S, rush=meta_rush).evaluate()
+    team = Team(path, S, rush=meta_rush).evaluate()
     res["verdict"] = team.verdict()
     n = team.assigned if team.assigned is not None else min(team.rush_results, default=None)
     if exp["rush"] is None:
@@ -139,13 +138,13 @@ def check_team(name):
         ex = team.ex
         files = sorted(os.listdir(ex))
         rf = RR["file"]
-        helpers = [f for f in files if f.endswith(".c") and not R.RUSH_FILE.match(f)
+        helpers = [f for f in files if f.endswith(".c") and not RUSH_FILE.match(f)
                    and f not in ("main.c", "ft_putchar.c")]
         srcs = [f for f in ("ft_putchar.c",) if f in files] + [rf] + helpers
         work = tempfile.mkdtemp(prefix="rt-")
         try:
             for x, y in TRACE_SIZES:
-                tr = ctrace.trace(ex, srcs, RR["entry"], [x, y])
+                tr = ctrace_run(ex, srcs, RR["entry"], [x, y])
                 if tr.get("error"):
                     res["problems"].append(f"trace({x},{y}): {tr['error'][:160]}")
                     break
@@ -160,7 +159,7 @@ def check_team(name):
             shutil.rmtree(work, ignore_errors=True)
     # write the report so the browser check has a summary to show
     with open(os.path.join(REPORTS, name + ".json"), "w") as f:
-        json.dump(team.summary(), f)
+        json.dump(team.summary(rush00_wiring.now_text()), f)
     team.cleanup()
     return res
 
@@ -171,9 +170,9 @@ def browser_check(names, port=4299):
     if not (shutil.which("node") and os.path.isdir(pw) and chrome):
         print(col("33", "browser check skipped (needs node, playwright-core, chromium)"))
         return None
-    import web  # rush00/tool/web.py
-    app = web.App(R, port)
-    srv = web.ThreadingHTTPServer(("127.0.0.1", port), web.make_handler(app))
+    import web
+    app = web.WebApp(rush00_wiring.web_app(), port)
+    srv = ThreadingHTTPServer(("127.0.0.1", port), web.web_handler(app))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     script = os.path.join(HERE, "browser_check.cjs")
     try:
@@ -188,10 +187,22 @@ def browser_check(names, port=4299):
         return None
 
 
+def folder_tests():
+    """The tests of each tool folder -> True when all pass."""
+    ok = True
+    for name in ("subject", "teams", "judge", "report", "terminal", "web"):
+        start = os.path.join(HERE, name)
+        suite = unittest.TestLoader().discover(start, "test_*.py", start)
+        res = unittest.TextTestRunner(verbosity=0).run(suite)
+        ok = ok and res.wasSuccessful() and res.testsRun > 0
+    return ok
+
+
 def main(argv):
     filt = [a for a in argv if not a.startswith("-")]
     names = sorted(d for d in os.listdir(TEAMS) if os.path.isdir(os.path.join(TEAMS, d))
                    and (not filt or any(f in d for f in filt)))
+    folders_ok = folder_tests()
     if not names:
         print("no teams in", TEAMS)
         return 1
@@ -221,14 +232,14 @@ def main(argv):
         print(f"{mark} {r['team']:38} rush0{e['rush']} {kind} "
               f"core {r.get('core', '-'):>5}  {v:28} steps {r.get('steps', '-')}")
         if r.get("lead"):
-            print(col("2", f"      idea: {r["lead"][:300]}" + (f"  · ⚑ {r['flags']} special path(s)" if r.get("flags") else "")))
+            print(col("2", f"      idea: {r['lead'][:300]}" + (f"  · ⚑ {r['flags']} special path(s)" if r.get("flags") else "")))
         for nt in r["notes"]:
             print(col("2", "      " + nt[:150]))
         for pb in r["problems"]:
             print(col("31", "      ! " + pb))
     print(f"\n{len(results) - bad}/{len(results)} teams behave as expected")
     shutil.rmtree(REPORTS, ignore_errors=True)
-    return 1 if bad else 0
+    return 1 if bad or not folders_ok else 0
 
 
 if __name__ == "__main__":

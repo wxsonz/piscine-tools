@@ -1,11 +1,12 @@
 """The source + call graph panel of the team page (CONTRACT.md B3), drawn by
-common/codemap.py (read-only). Reads only files inside the team folder (B5).
+creader/ (read-only). Reads only files inside the team folder (B5).
 """
 
 import os
 import re
 
-import codemap  # rush/common/codemap.py, on sys.path via the wiring file
+from creader import creader_build_graph, creader_parse_file
+from cview import cview_fn_anchor, cview_source_html, cview_svg_graph
 
 FILE_CAP_BYTES = 512 * 1024
 # decoration only (notebook.css: blue and gold never carry meaning); teal and
@@ -44,16 +45,16 @@ def source_panel(team_dir_abs, report):
             notes.append(f"skipped {rel}: bigger than "
                          f"{FILE_CAP_BYTES // 1024} KB")
             continue
-        p = codemap.parse_file(path)
+        p = creader_parse_file(path)
         file_id = "f-" + re.sub(r"[^A-Za-z0-9_-]+", "-", rel)
-        fn_lines = {fn.line: codemap.fn_anchor(fn) for fn in p.funcs}
+        fn_lines = {fn.line: cview_fn_anchor(fn) for fn in p.funcs}
         files.append({"path": rel, "id": file_id,
-                      "html": codemap.source_html(p, file_id, fn_lines,
+                      "html": cview_source_html(p, file_id, fn_lines,
                                                   marks.get(rel))})
         if rel.endswith(".c"):
             parsed.append(p)
     # 3. the call graph, every external call shown, forbidden ones flagged
-    nodes, edges, ambiguous = codemap.build_graph(parsed, externals="*")
+    nodes, edges, ambiguous = creader_build_graph(parsed, externals="*")
     names = {bad["name"] for bad in judge["forbidden"]["names"]}
     flags = {}
     for node_id, node in nodes.items():
@@ -64,7 +65,7 @@ def source_panel(team_dir_abs, report):
     colors = {}
     for i, p in enumerate(parsed):
         colors[p.name] = FILE_COLORS[i % len(FILE_COLORS)]
-    graph = codemap.svg_graph(nodes, edges, ambiguous, colors,
+    graph = cview_svg_graph(nodes, edges, ambiguous, colors,
                               roots=[n for n in flags if "entry" in flags[n]],
                               flags=flags)
     return {"files": files, "graph": graph, "notes": notes}

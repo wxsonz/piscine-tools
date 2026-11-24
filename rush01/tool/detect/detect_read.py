@@ -1,6 +1,6 @@
 """Read a team's .c / .h files into plain facts per function and per project.
 
-Lexing comes from common/codemap.py (read-only); its gaps are worked around
+Lexing comes from creader/ (read-only); its gaps are worked around
 here, never fixed there (PLAN.md §7.1): literals from P.src where
 kinds == 's', depth-0 globals and structs, defines from raw lines, compound
 operators from token pairs, and our own statement tree with code text.
@@ -12,7 +12,7 @@ import os
 import re
 from collections import namedtuple
 
-import codemap
+from creader import CTRL, TYPES, Parsed, creader_build_graph
 
 FILES_CAP = 64                 # a rush turn-in has ~10 files: read the first 64
 FILE_CAP_BYTES = 512 * 1024    # bigger than this is not hand-written C
@@ -20,12 +20,10 @@ FIND_DEPTH_CAP = 2             # ex00/ is searched like judge does (depth <= 2)
 TEXT_CAP = 160                 # evidence lines are cut to this many chars
 
 IDENT = re.compile(r"[A-Za-z_]\w*\Z")
-CTRL = codemap.CTRL
-TYPES = codemap.TYPES
 QUALIFIERS = {"const", "static", "unsigned", "signed", "register",
               "volatile", "extern", "struct", "long", "short", "enum",
               "union"}
-# token pairs codemap leaves split: (first, second) -> merged operator
+# token pairs creader leaves split: (first, second) -> merged operator
 MERGE = {("+", "="): "+=", ("-", "="): "-=", ("*", "="): "*=",
          ("/", "="): "/=", ("%", "="): "%=", ("|", "="): "|=",
          ("&", "="): "&=", ("^", "="): "^=", ("<", "<"): "<<",
@@ -94,7 +92,7 @@ def read_team(team_dir_abs, ex_dir):
         if len(data) > FILE_CAP_BYTES:
             problems.append(f"{rel}: over {FILE_CAP_BYTES // 1024} KB, not read")
             continue
-        P = codemap.Parsed(path, data.decode("utf-8", errors="replace"))
+        P = Parsed(path, data.decode("utf-8", errors="replace"))
         ctx = read_context(rel, P)
         if not read_is_balanced(ctx):
             problems.append(f"{rel}: unbalanced braces")
@@ -102,8 +100,8 @@ def read_team(team_dir_abs, ex_dir):
         parsed.append(P)
         read_file(team, ctx)
 
-    # 3. call graph across files (codemap, externals kept)
-    nodes, edges, _ = codemap.build_graph(parsed, externals="*")
+    # 3. call graph across files (creader, externals kept)
+    nodes, edges, _ = creader_build_graph(parsed, externals="*")
     for fn in team["funcs"]:
         team["callees"].setdefault(fn["gid"], set())
         team["ext"].setdefault(fn["gid"], set())
@@ -133,7 +131,7 @@ def read_context(rel, P):
 
 
 def read_merge_tokens(P):
-    """codemap's tokens with `+=`, `<<`, `|=` ... merged back (PLAN §7.1)."""
+    """creader's tokens with `+=`, `<<`, `|=` ... merged back (PLAN §7.1)."""
     out = []
     for t in P.toks:
         if out:
@@ -170,7 +168,7 @@ def read_is_balanced(ctx):
 
 
 def read_literals(ctx):
-    """String and char literals with their real text (codemap blanks them)."""
+    """String and char literals with their real text (creader blanks them)."""
     P = ctx["P"]
     out = []
     kinds = P.kinds
@@ -220,7 +218,7 @@ def read_text(ctx, a, b):
     s = T[a].s
     e = T[b].e
     kinds = ctx["P"].kinds
-    # a char literal is one '0' token in codemap: take the whole literal
+    # a char literal is one '0' token in creader: take the whole literal
     if kinds[T[b].s] == "s":
         while e < len(kinds) and kinds[e] == "s":
             e += 1
@@ -242,7 +240,7 @@ def read_file(team, ctx):
              "funcs": []}
     team["files"].append(entry)
 
-    # 1. function spans: same rule as codemap's _scan, on merged tokens
+    # 1. function spans: same rule as creader's _scan, on merged tokens
     spans = []
     i, depth = 0, 0
     while i < len(T):
@@ -272,7 +270,7 @@ def read_file(team, ctx):
     # 3. depth-0 statements: globals and structs
     read_top_level(team, ctx, spans)
 
-    # 4. defines, from the raw lines codemap blanks
+    # 4. defines, from the raw lines creader blanks
     P = ctx["P"]
     offset = 0
     for no, raw in enumerate(P.src.split("\n"), 1):
@@ -407,7 +405,7 @@ def read_block(ctx, a, b, stack, heads):
 
 
 def read_stmt(ctx, i, b, stack, heads):
-    """One statement from token i (a port of codemap's _stmt that keeps
+    """One statement from token i (a port of creader's _stmt that keeps
     token ranges, code text and the stack of enclosing conditions)."""
     T, M = ctx["toks"], ctx["match"]
     v = T[i].v

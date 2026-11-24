@@ -3,6 +3,8 @@
 ## Job
 Serve the dashboard and the team page on localhost.
 
+Kind: shell
+
 ## Owns
 `tool/web/*.py`, `tool/web/www/`, `tests/web/`.
 
@@ -16,9 +18,9 @@ Serve the dashboard and the team page on localhost.
 ## Uses
 - The report shape (SHAPES) through `app["evaluate"]` and the JSON files in
   `report_dir_abs`; never imports `judge/` or `detect/`.
-- `common/codemap.py` (read-only): `parse_file`, `source_html`,
-  `build_graph`, `svg_graph` to show source + call graph.
-- `rush00/tool/www/notebook.css` and `fonts/` via symlinks in `www/`
+- `creader/`: `creader_parse_file`, `creader_build_graph`; `cview/`: fragments
+  to show source + call graph.
+- `look/notebook.css` and `look/fonts/` via symlinks in `www/`
   (read-only).
 
 ## Behaviours

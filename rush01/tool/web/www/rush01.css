@@ -191,7 +191,7 @@ table.runs .whycol{min-width:180px}
 .pe-lbl{display:block;font:12px var(--marker);color:var(--body);margin-bottom:4px}
 .sky-flatmsg{grid-column:1/-1;text-align:center;font:400 28px var(--marker);margin:4px 0 0}
 
-/* ---- source + call graph (codemap's classes, in the notebook look) ------------------ */
+/* ---- source + call graph (creader's classes, in the notebook look) ------------------ */
 .graphwrap{overflow:auto;border:2px dashed var(--rule);border-radius:14px 5px 14px 6px;padding:8px;background:var(--card);margin-top:8px}
 svg.graph{display:block;color:var(--ink)}
 svg.graph .nname{font:600 14px var(--mono);fill:var(--ink)}
@@ -580,7 +580,7 @@ svg.graph .node:hover rect{stroke-width:3}
 :root[data-theme="dark"] .sky-cell.demo-bad{background:var(--orange);border-color:var(--orange);color:var(--paper)}
 :root[data-theme="dark"] .sky-cell.hidden{opacity:.32}
 
-/* source viewer & call graph (codemap.py SVG colors brightened for dark bg) */
+/* source viewer & call graph (creader/ SVG colors brightened for dark bg) */
 :root[data-theme="dark"] .graphwrap{background:var(--well);border-color:var(--border)}
 :root[data-theme="dark"] svg.graph .edge{filter:brightness(1.7) saturate(1.25)}
 :root[data-theme="dark"] svg.graph .node rect{fill-opacity:.28;filter:brightness(1.6) saturate(1.2)}

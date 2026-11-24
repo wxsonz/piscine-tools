@@ -4,7 +4,7 @@ detect result of tool/SHAPES.md (PLAN.md §7.2 step 5). Never raises (B13).
 
 import os
 
-import codemap
+from creader import creader_attach_authors
 
 from .detect_ask import ask_lines
 from .detect_catalog import catalog_by_id, catalog_part_questions
@@ -219,7 +219,7 @@ def verdict_authors(team):
     parsed = team.get("parsed") or []
     if not parsed or not os.path.isdir(os.path.join(team["dir"])):
         return None, None
-    log = codemap.attach_authors(parsed, team["dir"])
+    log = creader_attach_authors(parsed, team["dir"])
     if log is None:
         return None, None
     lines = {}

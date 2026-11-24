@@ -20,7 +20,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUSH01 = os.path.dirname(os.path.dirname(HERE))
 for _p in (os.path.join(RUSH01, "tool"),
-           os.path.join(os.path.dirname(RUSH01), "common")):
+           os.path.dirname(RUSH01)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 

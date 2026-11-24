@@ -6,7 +6,7 @@
   GET  /www/<file>          static files (notebook.css and fonts/ are links)
   GET  /api/state           every team with its state and summary
   GET  /api/team/<name>     state + the full report
-  GET  /api/source/<name>   source files + call graph (codemap)
+  GET  /api/source/<name>   source files + call graph (creader)
   GET  /api/catalog         app["catalog"]
   POST /api/upload /api/add /api/rerun
 """

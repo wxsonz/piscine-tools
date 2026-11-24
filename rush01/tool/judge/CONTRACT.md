@@ -3,6 +3,8 @@
 ## Job
 Build a team's turn-in and judge the binary against the puzzle bank.
 
+Kind: edge
+
 ## Owns
 `tool/judge/*.py`, `tests/judge/`, temp dirs it creates (removed after).
 
@@ -13,7 +15,7 @@ Build a team's turn-in and judge the binary against the puzzle bank.
 
 ## Uses
 - `puzzle/`: `puzzle_check`, `puzzle_diagnose`
-- `common/codemap.py` (read-only): `parse_file`, `Func.calls`, for the
+- `creader/`: `creader_parse_file`, `Func.calls`, for the
   source-call half of the forbidden check.
 
 ## Behaviours (one test each; tests build tiny C programs in a temp dir)

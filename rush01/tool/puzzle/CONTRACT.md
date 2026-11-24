@@ -4,6 +4,8 @@
 Know the skyscraper puzzle: solve it, make the test bank, explain wrong
 answers.
 
+Kind: core, except puzzle_bank.py, __main__.py
+
 ## Owns
 `tool/puzzle/*.py`, `tool/puzzle/bank/*.jsonl`, `tests/puzzle/`.
 

@@ -2,10 +2,11 @@
 
 ```
 rush/
-  common/            shared by every rush tool: C reader (codemap), gdb tracer
+  creader/ cview/ ctrace/ gitclone/ look/   shared: read C, draw it, trace it, clone, style
   rush00/
     repo/            drop team folders here (or from the browser)
-    tool/            this tool: rush00 (CLI), web.py + www/ (visualizer), subject.txt
+    tool/            this tool: rush00 (CLI), one folder per job (see each CONTRACT.md),
+                     web/ + web/www/ (visualizer), subject.txt
     reports/         generated: <team>.html report, <team>.json summary
     tests/           checks the tool itself against the 40-team corpus (see below)
   rush01/  rush02/   same layout, tools to come

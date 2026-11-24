@@ -1,11 +1,11 @@
 """Build a team's code with -g and trace one call of its entry function under gdb.
 
-    trace(ex_dir, sources, entry, args, student_main="main.c") -> dict
+    ctrace_run(ex_dir, sources, entry, args, student_main="main.c") -> dict
 
 `sources` are file names inside ex_dir; `student_main` (if present) is compiled
 with its main renamed, so helper functions living in main.c still link, and a
 tiny harness main (compiled without -g, so never stepped) calls entry(args...).
-The result is gdbtrace.py's timeline plus what the viewer needs to explain it:
+The result is ctrace_gdb.py's timeline plus what the viewer needs to explain it:
 the sources, function ranges, and the kind of every control-flow line.
 """
 
@@ -15,10 +15,10 @@ import shutil
 import subprocess
 import tempfile
 
-import codemap as cm
+from creader import creader_parse_file, creader_walk
 
 HERE = os.path.dirname(os.path.realpath(__file__))
-GDBTRACE = os.path.join(HERE, "gdbtrace.py")
+GDBTRACE = os.path.join(HERE, "ctrace_gdb.py")
 CC = os.environ.get("CC", "cc")
 
 
@@ -38,7 +38,7 @@ def control_lines(parsed):
     out = {}
     for P in parsed:
         for fn in P.funcs:
-            for node in cm.walk(fn.outline):
+            for node in creader_walk(fn.outline):
                 if node["k"] == "loop":
                     out[f"{P.name}:{node['line']}"] = {"kind": node["kw"], "cond": node["cond"],
                                                        "fn": fn.name}
@@ -79,8 +79,8 @@ def contexts(parsed):
     return out
 
 
-def trace(ex_dir, sources, entry, args, student_main="main.c", max_steps=20000,
-          max_seconds=25):
+def ctrace_run(ex_dir, sources, entry, args, student_main="main.c",
+               max_steps=20000, max_seconds=25):
     if not shutil.which("gdb"):
         return {"error": "gdb is not installed"}
     work = tempfile.mkdtemp(prefix="rushtrace-")
@@ -88,7 +88,7 @@ def trace(ex_dir, sources, entry, args, student_main="main.c", max_steps=20000,
         srcs = list(dict.fromkeys(sources))
         mainc = student_main if student_main and os.path.exists(os.path.join(ex_dir, student_main)) \
             and student_main not in srcs else None
-        parsed = [cm.parse_file(os.path.join(ex_dir, s)) for s in srcs + ([mainc] if mainc else [])]
+        parsed = [creader_parse_file(os.path.join(ex_dir, s)) for s in srcs + ([mainc] if mainc else [])]
         objs = []
         flags = ["-c", "-g", "-O0", "-w", "-fno-omit-frame-pointer",
                  "-ffunction-sections", "-fdata-sections"]
