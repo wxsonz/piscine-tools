@@ -1,0 +1,7 @@
+check = check.digits
+load = load.grow
+store = store.list
+convert = convert.groups
+print = print.build
+built = no
+ex_dir = yes

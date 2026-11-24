@@ -10,7 +10,7 @@ signal + 1 per supporting one, with one evidence line per signal and a plain
 
 import re
 
-from .detect_read import read_int
+from cteam import cteam_int
 from .detect_rules_data import (rule_data_bits, rule_data_cand,
                                 rule_data_char, rule_data_flat,
                                 rule_data_grid2d, rule_data_malloc2d,
@@ -55,7 +55,7 @@ def rules_context(team, roles):
 def rules_n(team):
     """N as a number when fixed (a define, else 4)."""
     for name in ("N", "SIZE", "n", "size", "GRID_SIZE"):
-        v = read_int(team["defines"].get(name), team["defines"])
+        v = cteam_int(team["defines"].get(name), team["defines"])
         if v:
             return v
     return 4

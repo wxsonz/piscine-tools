@@ -1,0 +1,1 @@
+{"argv": ["-"], "dict": null, "expect": "info", "group": "bonus", "id": "bonus-01", "note": "numbers read from standard input", "number": null, "stdin": "42\n0\n100000\n", "text": "forty two\nzero\none hundred thousand", "timeout_ms": 2000}

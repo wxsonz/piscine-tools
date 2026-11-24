@@ -8,8 +8,9 @@ const PAGE_BUSY = ["queued", "running", "cloning"];
 /* what differs per rush is in its tool.js: the TOOL object (CONTRACT.md) */
 const PAGE_PARTS = TOOL.parts;
 const PAGE_PART_LABEL = TOOL.part_label;
-/* the eval sheet's eliminatory tests are the bank group "evalsheet" */
-const PAGE_GROUP_LABEL = {evalsheet: "eliminatory"};
+/* the rules' own tests are one bank group: the eval sheet's eliminatory ones,
+   or the subject's examples when there is no sheet (TOOL.rules) */
+const PAGE_RULES = TOOL.rules;
 const PAGE_HEART = "M0 14 C-34 -12 -18 -38 0 -18 C18 -38 34 -12 0 14 Z";
 
 function page_q(sel, root)
@@ -70,6 +71,22 @@ function page_toast(msg)
 	{
 		box.remove();
 	}, 3500);
+}
+
+/* one line at the top of every page when the tool has something to say
+   about itself (app["notice"]: a provisional subject) */
+async function page_notice()
+{
+	const data = await page_api("/api/notice");
+
+	if (!data.text)
+		return;
+	const box = document.createElement("p");
+
+	box.className = "banner na";
+	box.id = "notice";
+	box.textContent = data.text;
+	page_q(".wrap").prepend(box);
 }
 
 function page_theme()
@@ -234,21 +251,21 @@ function page_visible(text, cap)
 	return s.replace(/\n/g, "⏎").replace(/\t/g, "⇥");
 }
 
-/* group names in display order: the sheet's eliminatory tests first */
+/* group names in display order: the rules' own tests first */
 function page_group_order(names)
 {
 	return names.slice().sort(function (a, b)
 	{
-		return (b === "evalsheet") - (a === "evalsheet");
+		return (b === PAGE_RULES.group) - (a === PAGE_RULES.group);
 	});
 }
 
 function page_group_label(group)
 {
-	return PAGE_GROUP_LABEL[group] || group;
+	return group === PAGE_RULES.group ? PAGE_RULES.test_word : group;
 }
 
-/* the eval sheet's stops as lines: STOP (sheet ends it) or CHECK */
+/* the rules' stops as lines: STOP (it ends there) or CHECK */
 function page_stop_lines(stops)
 {
 	return (stops || []).map(function (s)
@@ -260,11 +277,11 @@ function page_stop_lines(stops)
 	}).join("");
 }
 
-/* ---- the eval sheet's outcome: the headline of a team ------------------- */
+/* ---- the rules' outcome: the headline of a team ------------------------- */
 
 /* short words for the stops, so a badge stays one line */
 const PAGE_STOP_WORD = {no_ex_dir: "no ex00", no_sources: "no .c", no_makefile: "no Makefile",
-	norm: "norm", build: "build", eliminatory: "elim.",
+	norm: "norm", build: "build", eliminatory: "elim.", examples: "examples",
 	files: "extra files", forbidden: "forbidden"};
 
 function page_stop_word(key)
@@ -272,44 +289,44 @@ function page_stop_word(key)
 	return PAGE_STOP_WORD[key] || key;
 }
 
-/* what the eval sheet makes of a team, from {built, stops, groups}: the
-   first STOP, or "sheet OK" when nothing stops and the eliminatory tests
-   pass. Our bank (the other groups) is not part of it: "extra checks". */
+/* what the rules make of a team, from {built, stops, groups}: the first
+   STOP, or the OK word when nothing stops and the rules' own tests pass. Our bank (the other groups) is not part of it: "extra checks". */
 function page_sheet(s)
 {
 	const stops = (s.stops || []).filter(function (x)
 	{
 		return x.level === "stop";
 	});
-	const e = s.groups && s.groups.evalsheet;
+	const e = s.groups && s.groups[PAGE_RULES.group];
 
 	if (stops.length)
 	{
 		return {cls: "bad", text: "STOP " + page_stop_word(stops[0].key),
 			small: stops.length > 1 ? `+ ${stops.length - 1} more stop(s)`
-				: "the sheet stops here", key: stops[0].key};
+				: `the ${PAGE_RULES.word} stops here`, key: stops[0].key};
 	}
 	if (!s.built)
 		return {cls: "bad", text: "STOP build", small: "does not build", key: "build"};
 	if (e && e.fail)
 	{
-		return {cls: "bad", text: "STOP eliminatory",
-			small: `${e.pass}/${e.pass + e.fail} pass`, key: "eliminatory"};
+		return {cls: "bad", text: PAGE_RULES.fail_text,
+			small: `${e.pass}/${e.pass + e.fail} pass`, key: PAGE_RULES.fail_key};
 	}
 	if (!e || !(e.pass + e.fail))
-		return {cls: "na", text: "no sheet runs", small: "old report: re-run", key: ""};
-	return {cls: "ok", text: "sheet OK", small: `eliminatory ${e.pass}/${e.pass + e.fail}`,
+		return {cls: "na", text: `no ${PAGE_RULES.word} runs`, small: "old report: re-run", key: ""};
+	return {cls: "ok", text: PAGE_RULES.ok_text,
+		small: `${PAGE_RULES.test_word} ${e.pass}/${e.pass + e.fail}`,
 		key: ""};
 }
 
-/* our own bank (every group but the sheet's): extra checks, not points */
+/* our own bank (every group but the rules'): extra checks, not points */
 function page_extra(groups)
 {
 	const out = {pass: 0, fail: 0};
 
 	for (const [name, c] of Object.entries(groups || {}))
 	{
-		if (name === "evalsheet")
+		if (name === PAGE_RULES.group)
 			continue;
 		out.pass += c.pass;
 		out.fail += c.fail;

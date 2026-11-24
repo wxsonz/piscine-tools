@@ -5,7 +5,7 @@ duplicate check, the search loop, and what a condition around a call means
 
 import re
 
-from .detect_read import read_int, read_walk
+from cteam import cteam_int, cteam_walk
 
 ID = r"[A-Za-z_]\w*"
 NAME = r"[A-Za-z_]\w*(?:(?:->|\.)[A-Za-z_]\w*)*"     # n, b->n, s.size
@@ -79,7 +79,7 @@ def shapes_grid_sized(dims, defines):
     """A grid has a square shape: [k][k] (k = N or N + 2), or N * N >= 16
     cells in one row. Unknown sizes (pointers, `[]`) pass; a 24-row table,
     a [4][5] or a 4-cell helper array does not."""
-    vals = [read_int(d, defines) for d in dims]
+    vals = [cteam_int(d, defines) for d in dims]
     if len(dims) == 2:
         a, b = vals
         return a is None or b is None or a == b
@@ -214,7 +214,7 @@ def shapes_unhide(text):
 
 def shapes_value(text, defines):
     """Classify a bound: 3 / 4 / 11 / 12 / 15 / 16, or 'N-1', 'N', 'NN'."""
-    v = read_int(text, defines)
+    v = cteam_int(text, defines)
     if v is not None:
         return v
     t = " ".join(text.split())
@@ -357,7 +357,7 @@ def shapes_counters(fns):
             else:
                 continue
             # 2. the branch sets max and counts one more
-            kids = list(read_walk(node["branches"][0]["kids"]))
+            kids = list(cteam_walk(node["branches"][0]["kids"]))
             assigns = [a for a in fn["assigns"]
                        if any(a["node"] is k for k in kids)]
             sets_max = any(a["lhs"] == mx and a["op"] == "=" for a in assigns)
@@ -409,7 +409,7 @@ def shapes_dups(fns, defines):
                 eq = (lhs, rhs)
             if not (bits or (eq and in_loop)):
                 continue
-            kids = list(read_walk(node["branches"][0]["kids"]))
+            kids = list(cteam_walk(node["branches"][0]["kids"]))
             if not any(k["k"] in ("return", "stmt") for k in kids):
                 continue
             out.append({"fn": fn, "line": node["line"], "cond": cond,
@@ -434,7 +434,7 @@ def shapes_search_loops(team, roles, grid):
             m = re.fullmatch(r"\(?\s*(%s)\s*(<=|<)\s*(.+?)\)?" % ID,
                              node["text"])
             var = m.group(1) if m else None
-            kids = list(read_walk(node["kids"]))
+            kids = list(cteam_walk(node["kids"]))
             writes = []
             if grid:
                 writes = [x for x in fn["accesses"] if x["write"]
@@ -455,7 +455,7 @@ def shapes_tables(team):
     decls += [(None, g["decl"]) for g in team["globals"]]
     decls += [(None, f) for st in team["structs"] for f in st["fields"]]
     for fn, d in decls:
-        if d["dims"] and read_int(d["dims"][0], team["defines"]) == TABLE_ROWS:
+        if d["dims"] and cteam_int(d["dims"][0], team["defines"]) == TABLE_ROWS:
             out.append({"fn": fn, "decl": d})
     return out
 

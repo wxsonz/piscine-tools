@@ -79,6 +79,7 @@ def _list_tree(team_abs, ex_dir, want, extra_names):
     sources = []
     headers = []
     flagged = []
+    dicts = []
     ex_abs = os.path.join(team_abs, ex_dir)
     # 1. every file of the turn-in, hidden folders only flagged
     for dirpath, dirnames, filenames in os.walk(ex_abs):
@@ -94,6 +95,8 @@ def _list_tree(team_abs, ex_dir, want, extra_names):
                 sources.append(rel)
             elif name.endswith(".h"):
                 headers.append(rel)
+            elif name.endswith(".dict"):
+                dicts.append(rel)
             expected = any(name == x or (x.startswith("*")
                                          and name.endswith(x[1:]))
                            for x in extra_names)
@@ -103,7 +106,8 @@ def _list_tree(team_abs, ex_dir, want, extra_names):
     # 2. files outside the turn-in dir
     if ex_dir != ".":
         flagged += _outside_files(team_abs, ex_dir, want)
-    return {"sources": sources, "headers": headers, "flagged": flagged}
+    return {"sources": sources, "headers": headers, "flagged": flagged,
+            "dicts": dicts}
 
 
 def _has_c_files(dir_abs):

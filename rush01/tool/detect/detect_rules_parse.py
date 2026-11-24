@@ -5,7 +5,7 @@ One function per catalog id; see detect_rules.py for the hit shape.
 import re
 
 from .detect_hits import ev, hit, rules_find, where
-from .detect_read import read_walk
+from cteam import cteam_walk
 from .detect_roles import roles_reach
 from .detect_shapes import ID
 
@@ -73,7 +73,7 @@ def rules_main_cond_on_input(cx, main, node):
 
 def rules_branch_says_no(team, fn, node, error_gids):
     for br in node["branches"]:
-        for kid in read_walk(br["kids"]):
+        for kid in cteam_walk(br["kids"]):
             if kid["k"] == "return" and re.fullmatch(
                     r"return\s*\(?\s*(-?\d+|NULL|0|\w+\s*\(.*\))\s*\)?",
                     kid["text"]):
@@ -133,7 +133,7 @@ def rules_state_var(cx):
         counted = {a["lhs"] for a in fn["assigns"]
                    if a["op"] in ("++", "--", "+=", "-=")}
         for loop in [n for n in fn["nodes"] if n["k"] == "loop"]:
-            kids = list(read_walk(loop["kids"]))
+            kids = list(cteam_walk(loop["kids"]))
             values = {}
             for a in fn["assigns"]:
                 if a["op"] == "=" and any(a["node"] is k for k in kids) \

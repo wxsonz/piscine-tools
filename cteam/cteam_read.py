@@ -1,7 +1,7 @@
 """Read a team's .c / .h files into plain facts per function and per project.
 
 Lexing comes from creader/ (read-only); its gaps are worked around
-here, never fixed there (PLAN.md §7.1): literals from P.src where
+here (rush01/PLAN.md §7.1): literals from P.src where
 kinds == 's', depth-0 globals and structs, defines from raw lines, compound
 operators from token pairs, and our own statement tree with code text.
 """
@@ -54,24 +54,23 @@ def read_find_ex_dir(team_dir_abs):
     return sorted(cands)[0][2]
 
 
-def read_team(team_dir_abs, ex_dir):
+def cteam_read(team_dir_abs, ex_dir, with_folders=False):
     """Read every .c / .h of the turn-in dir. Returns (team, problems):
-    problems are files that are not C (binary, unbalanced braces)."""
+    problems are files that are not C (binary, unbalanced braces).
+    with_folders: its folders too (a Makefile project)."""
     team = {"dir": team_dir_abs, "ex_dir": "", "files": [], "funcs": [],
             "globals": [], "structs": [], "defines": {}, "define_list": [],
             "callees": {}, "ext": {}, "by_gid": {}, "by_name": {}}
     problems = []
 
-    # 1. the turn-in dir and its files (top level only: `cc *.c` builds those)
+    # 1. the turn-in dir and its files (the top only: `cc *.c` builds those)
     if ex_dir is None:
         ex_dir = read_find_ex_dir(team_dir_abs) or ""
     team["ex_dir"] = ex_dir
     folder = os.path.join(team_dir_abs, ex_dir)
     names = []
     if os.path.isdir(folder):
-        names = sorted(n for n in os.listdir(folder)
-                       if n.endswith((".c", ".h"))
-                       and os.path.isfile(os.path.join(folder, n)))
+        names = read_names(folder, with_folders)
     names = names[:FILES_CAP]
 
     # 2. lex each file; files that are not C are reported, not read
@@ -116,6 +115,19 @@ def read_team(team_dir_abs, ex_dir):
     return team, problems
 
 
+def read_names(folder, with_folders):
+    """The .c / .h paths of a folder, relative to it, sorted."""
+    names = []
+    for dirpath, dirnames, filenames in os.walk(folder):
+        if not with_folders:
+            dirnames[:] = []
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+        names += [os.path.relpath(os.path.join(dirpath, n), folder)
+                  for n in filenames if n.endswith((".c", ".h"))
+                  and os.path.isfile(os.path.join(dirpath, n))]
+    return sorted(names)
+
+
 def read_context(rel, P):
     """Per-file reading context: code text (comments blanked, literals kept),
     merged tokens, bracket matches, literals, newline offsets."""
@@ -131,7 +143,7 @@ def read_context(rel, P):
 
 
 def read_merge_tokens(P):
-    """creader's tokens with `+=`, `<<`, `|=` ... merged back (PLAN §7.1)."""
+    """creader's tokens with `+=`, `<<`, `|=` ... merged back (rush01/PLAN.md §7.1)."""
     out = []
     for t in P.toks:
         if out:
@@ -225,7 +237,7 @@ def read_text(ctx, a, b):
     return " ".join(ctx["code"][s:e].split())
 
 
-def read_line(ctx, line):
+def cteam_line(ctx, line):
     """The source line, stripped and cut, for evidence."""
     if 1 <= line <= len(ctx["lines"]):
         return ctx["lines"][line - 1].strip()[:TEXT_CAP]
@@ -314,7 +326,7 @@ def read_func(ctx, span):
     # 2. the statement tree; every node knows the conditions around it
     heads = []
     fn["tree"] = read_block(ctx, lb + 1, rb, [], heads)
-    fn["nodes"] = list(read_walk(fn["tree"]))
+    fn["nodes"] = list(cteam_walk(fn["tree"]))
 
     # 3. calls with their arguments and the conditions around them
     fn["calls"] = []
@@ -549,15 +561,15 @@ def read_kids(node):
     return node["kids"] if node["k"] == "block" else [node]
 
 
-def read_walk(nodes):
+def cteam_walk(nodes):
     """Every node, depth first."""
     for node in nodes:
         yield node
         if node["k"] == "if":
             for br in node["branches"]:
-                yield from read_walk(br["kids"])
+                yield from cteam_walk(br["kids"])
         elif node["k"] == "loop":
-            yield from read_walk(node["kids"])
+            yield from cteam_walk(node["kids"])
 
 
 def read_owner(heads, j):
@@ -699,7 +711,7 @@ def read_struct(ctx, a, b, line):
     return {"file": ctx["rel"], "line": line, "name": name, "fields": fields}
 
 
-def read_int(text, defines, depth=0):
+def cteam_int(text, defines, depth=0):
     """Value of a small constant expression (`4`, `N + 2`, `N * N`), with
     defines substituted; None when it is not constant."""
     if depth > 4 or text is None:
@@ -709,7 +721,7 @@ def read_int(text, defines, depth=0):
     for name in names:
         if name not in defines:
             return None
-        sub = read_int(defines[name], defines, depth + 1)
+        sub = cteam_int(defines[name], defines, depth + 1)
         if sub is None:
             return None
         t = re.sub(r"\b%s\b" % re.escape(name), str(sub), t)

@@ -80,6 +80,9 @@ class TestTurnin(unittest.TestCase):
         done = turnin_run(["yes"], self.work, 5000, cap_bytes=100)
         self.assertEqual((len(done["stdout"]), done["over_cap"]), (100, True))
         self.assertEqual(turnin_run(["cat"], self.work, 5000)["exit"], 0)
+        given = os.path.join(self.ex, "Makefile")
+        done = turnin_run(["cat"], self.work, 5000, stdin_abs=given)
+        self.assertIn(b"NAME = prog", done["stdout"])
 
     def test_b2_make(self):
         self.assertTrue(turnin_make(self.ex, MAKE, "prog")[0])
@@ -111,6 +114,7 @@ class TestTurnin(unittest.TestCase):
         self.assertEqual(files["sources"], ["ex00/srcs/main.c"])
         self.assertEqual([f["path"] for f in files["flagged"]],
                          ["ex00/notes.txt"])
+        self.assertEqual(files["dicts"], ["ex00/numbers.dict"])
 
     def test_b5_malloc_fail(self):
         self.team(MALLOC)

@@ -164,9 +164,14 @@ verdict:
 ## catalog entry (writer: `detect/`)
 ```json
 {"id": "parse.scan", "part": "parse", "tier": null, "name": "Scan and count",
- "explain": "...", "questions": ["..."], "demo": "parse_scan"}
+ "explain": "...", "questions": ["..."], "demo": "parse_scan",
+ "rating": {
+   "complexity": {"score": 5, "label": "O(n) · 1 pass", "why": "..."},
+   "effectiveness": {"score": 5, "label": "any N, strict", "why": "..."},
+   "implementation": {"score": 4, "label": "clean", "why": "..."}}}
 ```
-Ids are exactly those of PLAN.md §7.3.
+Ids are exactly those of PLAN.md §7.3. `rating` scores are integers 1–5
+(higher = lighter complexity, broader effectiveness, or simpler implementation).
 
 ## report (writer: `tool/rush01`; `reports/<team>.json`)
 ```json

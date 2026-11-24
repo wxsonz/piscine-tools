@@ -84,6 +84,28 @@ function tool_view_reset(view)
 }
 
 const TOOL = {
+	rules: {
+		word: "sheet",
+		long: "eval sheet",
+		title: "Eval sheet: details",
+		group: "evalsheet",
+		group_title: "Eliminatory tests (sheet)",
+		test_word: "eliminatory",
+		gate: "Eliminatory",
+		ok_text: "sheet OK",
+		fail_text: "STOP eliminatory",
+		fail_key: "eliminatory",
+		fail_state: "stop",
+		fail_note: ": no points",
+		crash_word: "Crash (sheet)",
+		runs_note: "Eliminatory = the eval sheet's tests. Every other group is "
+			+ "our own bank: extra checks, harder than the sheet, to ask "
+			+ "about, not points."
+	},
+	group_title: function (group)
+	{
+		return group;
+	},
 	title: "Rush01",
 	key: "rush01",
 	parts: ["parse", "data", "solve", "print"],
@@ -107,6 +129,10 @@ const TOOL = {
 	show_run: function (view, run_id)
 	{
 		sky_show(view, run_id);
+	},
+	project_facts: function ()
+	{
+		return [];
 	},
 	timing_text: tool_timing_text,
 	bonus_word: tool_bonus_word,

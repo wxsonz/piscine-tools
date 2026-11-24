@@ -16,6 +16,7 @@ const lib = {
 
 async function lib_main()
 {
+	page_notice();
 	page_theme();
 	/* 1. load catalog from /api/catalog */
 	try
@@ -112,8 +113,12 @@ function lib_render_list()
 				? `<span class="tier">T${e.tier}</span> ` : "";
 			const words = [e.name, e.id, e.tier !== null && e.tier !== undefined
 				? "t" + e.tier : ""].join(" ").toLowerCase();
+			const r = e.rating;
+			const tip = r ? `${e.name} · Complexity ${r.complexity.score}/5 · `
+				+ `Effectiveness ${r.effectiveness.score}/5 · `
+				+ `Implementation ${r.implementation.score}/5` : e.name;
 			html += `<li data-words="${page_esc(words)}"><button type="button" class="lib-item" `
-				+ `data-key="${page_esc(lib_key(e))}" title="${page_esc(e.name)}">${tier}<span>${page_esc(e.name)}</span>`
+				+ `data-key="${page_esc(lib_key(e))}" title="${page_esc(tip)}">${tier}<span>${page_esc(e.name)}</span>`
 				+ "</button></li>";
 		}
 		html += "</ul></details>";
@@ -253,6 +258,13 @@ function lib_select(entry)
 	page_q("#lib-part").textContent = `${entry.part.toUpperCase()}${tier} · ${entry.id}`;
 	page_q("#lib-name").textContent = entry.name;
 	page_q("#lib-explain").textContent = entry.explain || "";
+	const rbox = page_q("#lib-ratings");
+	if (rbox)
+	{
+		const rhtml = demo_ratings_html(entry.rating, false);
+		rbox.hidden = !rhtml;
+		rbox.innerHTML = rhtml;
+	}
 	const qs = page_q("#lib-qs");
 	if (entry.questions && entry.questions.length)
 	{
@@ -353,6 +365,20 @@ function lib_mount_compare()
 		demo_stop(lib.cmp_right);
 	page_q("#cmp-left-title").textContent = le ? le.name : lkey;
 	page_q("#cmp-right-title").textContent = re ? re.name : rkey;
+	const lrbox = page_q("#cmp-left-ratings");
+	const rrbox = page_q("#cmp-right-ratings");
+	if (lrbox)
+	{
+		const html = demo_ratings_html(le && le.rating, true);
+		lrbox.hidden = !html;
+		lrbox.innerHTML = html;
+	}
+	if (rrbox)
+	{
+		const html = demo_ratings_html(re && re.rating, true);
+		rrbox.hidden = !html;
+		rrbox.innerHTML = html;
+	}
 	lib.cmp_left = demo_mount(page_q("#cmp-left-box"), {
 		demo_id: lkey, entry: le, puzzle_id: pid,
 		show_puzzle_pick: false, compact: true

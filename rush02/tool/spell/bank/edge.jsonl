@@ -1,0 +1,10 @@
+{"argv": ["+42"], "dict": null, "expect": "info", "group": "edge", "id": "edge-01", "note": "plus sign", "number": null, "stdin": null, "text": "forty two", "timeout_ms": 2000}
+{"argv": [" 42"], "dict": null, "expect": "info", "group": "edge", "id": "edge-02", "note": "leading space", "number": null, "stdin": null, "text": "forty two", "timeout_ms": 2000}
+{"argv": ["42 "], "dict": null, "expect": "info", "group": "edge", "id": "edge-03", "note": "trailing space", "number": null, "stdin": null, "text": "forty two", "timeout_ms": 2000}
+{"argv": ["007"], "dict": null, "expect": "info", "group": "edge", "id": "edge-04", "note": "leading zeros", "number": null, "stdin": null, "text": "seven", "timeout_ms": 2000}
+{"argv": ["000"], "dict": null, "expect": "info", "group": "edge", "id": "edge-05", "note": "only zeros", "number": null, "stdin": null, "text": "zero", "timeout_ms": 2000}
+{"argv": ["-0"], "dict": null, "expect": "info", "group": "edge", "id": "edge-06", "note": "minus zero", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["42\n"], "dict": null, "expect": "info", "group": "edge", "id": "edge-07", "note": "newline at the end", "number": null, "stdin": null, "text": "forty two", "timeout_ms": 2000}
+{"argv": [], "dict": null, "expect": "info", "group": "edge", "id": "edge-08", "note": "no argument", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["1", "2", "3"], "dict": null, "expect": "info", "group": "edge", "id": "edge-09", "note": "three arguments", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["{dict}", "abc"], "dict": {"as": "missing", "text": ""}, "expect": "info", "group": "edge", "id": "edge-10", "note": "bad number and no dictionary at once", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}

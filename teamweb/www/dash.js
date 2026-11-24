@@ -8,7 +8,7 @@ const DASH_SKIP = new Set(["node_modules", ".DS_Store", ".git"]);
 const DASH_MAX_BYTES = 40 * 1024 * 1024;
 const DASH_POLL_MS = 1500;
 
-/* the stamp: the eval sheet's outcome (page_sheet), never a grade; our
+/* the stamp: the rules' outcome (page_sheet), never a grade; our
    bank is shown apart as "extra checks" */
 function dash_stamp(team)
 {
@@ -24,7 +24,7 @@ function dash_stamp(team)
 	return {cls: sh.cls, text: sh.text, small: sh.small, busy: false};
 }
 
-/* our bank: "extra checks", a count of facts, not part of the sheet */
+/* our bank: "extra checks", a count of facts, not part of the rules */
 function dash_extra_html(s, cls_prefix)
 {
 	const x = page_extra(s.groups);
@@ -34,7 +34,7 @@ function dash_extra_html(s, cls_prefix)
 	if (!total)
 		return `<span class="${cls_prefix} na"></span>`;
 	return `<span class="${cls_prefix} ${x.fail ? "bad" : "ok"}" `
-		+ `title="our extra checks (not the eval sheet): ${x.pass} of ${total} pass">`
+		+ `title="our extra checks (not the ${PAGE_RULES.long}): ${x.pass} of ${total} pass">`
 		+ `<span class="mini"><i style="width:${pct}%"></i></span>`
 		+ `<b>${x.pass}/${total}</b></span>`;
 }
@@ -109,7 +109,7 @@ function dash_card(team, index, count)
 		if (Object.keys(s.groups).length)
 		{
 			body += "<div class=\"stages\"><p class=\"lab\">RUNS "
-				+ "<span class=\"hint\">(eliminatory = the sheet; the rest = "
+				+ `<span class="hint">(${PAGE_RULES.test_word} = the ${PAGE_RULES.word}; the rest = `
 				+ "our extra checks)</span></p>"
 				+ dash_groups(s.groups) + "</div>";
 		}
@@ -157,7 +157,7 @@ function dash_card(team, index, count)
 
 const DASH_VIEWS = ["list", "select", "cards"];
 const DASH_FILTERS = [
-	["all", "all"], ["stop", "stopped"], ["ok", "sheet OK"],
+	["all", "all"], ["stop", "stopped"], ["ok", PAGE_RULES.ok_text],
 	["extra", "extra fails"], ["new", "not evaluated"]];
 const dash = {state: null, view: "list", filter: "all", find: "",
 	cursor: null, drawn: null};
@@ -208,11 +208,11 @@ function dash_row(team, index)
 
 	if (s)
 	{
-		const e = s.groups.evalsheet;
+		const e = s.groups[PAGE_RULES.group];
 
 		if (e && e.pass + e.fail)
 		{
-			elim = `<span class="r-el ${e.fail ? "bad" : "ok"}" title="eliminatory tests (eval sheet)">`
+			elim = `<span class="r-el ${e.fail ? "bad" : "ok"}" title="${PAGE_RULES.test_word} (${PAGE_RULES.long})">`
 				+ `${e.pass}/${e.pass + e.fail}</span>`;
 		}
 		runs = dash_extra_html(s, "r-runs");
@@ -247,7 +247,7 @@ function dash_row(team, index)
 		+ `<span class="r-flags">${flags}</span><span class="r-act">${act}</span>`;
 }
 
-/* the sheet's badges: STOP / check, and the bonus size */
+/* the rules' badges: STOP / check, and the bonus */
 function dash_flags(s)
 {
 	let flags = "";
@@ -320,7 +320,7 @@ function dash_draw()
 	if (!state)
 		return;
 	const teams = state.teams;
-	/* 1. header: where teams live, how many the sheet lets through */
+	/* 1. header: where teams live, how many nothing stops */
 	page_q("#repo").textContent = state.repo_dir_abs;
 	for (const t of teams)
 	{
@@ -328,8 +328,8 @@ function dash_draw()
 			ok++;
 	}
 	const pct = teams.length ? Math.round(100 * ok / teams.length) : 0;
-	page_q("#hud").innerHTML = "<span class=\"lv\">RUSH 01</span>"
-		+ "<span class=\"lbl\">SHEET OK</span>"
+	page_q("#hud").innerHTML = `<span class="lv">${TOOL.title.toUpperCase()}</span>`
+		+ `<span class="lbl">${PAGE_RULES.ok_text.toUpperCase()}</span>`
 		+ `<span class="n">${ok}/${teams.length}</span>`
 		+ `<span class="bar"><i style="width:${pct}%"></i></span>`;
 	dash_counts(teams);
@@ -796,6 +796,7 @@ function dash_main()
 {
 	const drop = page_q("#drop");
 
+	page_notice();
 	page_theme();
 	dash_restore();
 	dash_find_keys();

@@ -2,12 +2,12 @@
 (PLAN.md §7.2 steps 4-5).
 """
 
-from .detect_read import read_line
+from cteam import cteam_line
 
 
 def ev(fn_or_ctx, line, why):
     ctx = fn_or_ctx["ctx"] if "ctx" in fn_or_ctx else fn_or_ctx
-    return {"file": ctx["rel"], "line": line, "text": read_line(ctx, line),
+    return {"file": ctx["rel"], "line": line, "text": cteam_line(ctx, line),
             "why": why}
 
 

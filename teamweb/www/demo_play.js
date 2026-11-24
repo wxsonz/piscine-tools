@@ -337,6 +337,54 @@ function demo_draw(state)
 	stats.innerHTML = TOOL.demo.stats(rec);
 }
 
+/* ---- 3-axis approach rating strip (complexity / effectiveness / impl) --- */
+
+const DEMO_RATING_AXES = [
+	{key: "complexity", title: "Complexity"},
+	{key: "effectiveness", title: "Effectiveness"},
+	{key: "implementation", title: "Implementation"}
+];
+
+function demo_rating_tone(score)
+{
+	if (score >= 4)
+		return "ok";
+	if (score === 3)
+		return "mid";
+	return "low";
+}
+
+function demo_ratings_html(rating, compact)
+{
+	if (!rating)
+		return "";
+	return DEMO_RATING_AXES.map(function (axis, idx)
+	{
+		const item = rating[axis.key];
+
+		if (!item)
+			return "";
+		const score = Math.max(0, Math.min(5, Number(item.score) || 0));
+		const tone = demo_rating_tone(score);
+		let pips = "";
+
+		for (let i = 0; i < 5; i++)
+		{
+			const on = i < score ? " on" : "";
+			pips += `<i class="rt-pip${on}" style="--p:${i}"></i>`;
+		}
+		const why = !compact && item.why
+			? `<p class="rt-why">${page_esc(item.why)}</p>` : "";
+		return `<div class="rt-card ${tone}" style="--d:${idx}" `
+			+ `title="${page_esc(item.why || "")}">`
+			+ `<div class="rt-top"><span class="rt-name">${axis.title}</span>`
+			+ `<span class="rt-num">${score}/5</span></div>`
+			+ `<div class="rt-pips" aria-label="${axis.title} ${score} out of 5">${pips}</div>`
+			+ `<span class="rt-tag">${page_esc(item.label || "")}</span>`
+			+ `${why}</div>`;
+	}).join("");
+}
+
 /* ---- Modal helper for /team/<name> "show how it works" button ------------ */
 
 function demo_open_modal(entry, demo_id)
@@ -358,7 +406,8 @@ function demo_open_modal(entry, demo_id)
 			+ "<div class=\"tools\">"
 			+ "<a class=\"btn small\" id=\"dm-lib\" href=\"/library\">library</a>"
 			+ "<button class=\"btn small\" id=\"dm-close\" type=\"button\">close</button>"
-			+ "</div></div><div id=\"dm-body\"></div></div>";
+			+ "</div></div><div class=\"lib-ratings compact\" id=\"dm-ratings\" hidden></div>"
+			+ "<div id=\"dm-body\"></div></div>";
 		document.body.appendChild(dlg);
 		dlg.addEventListener("click", function (ev)
 		{
@@ -380,6 +429,10 @@ function demo_open_modal(entry, demo_id)
 			? ` · TIER ${entry.tier}` : "")) : "PRESET DEMO";
 	dlg.querySelector("#dm-title").textContent = entry ? entry.name : key;
 	dlg.querySelector("#dm-explain").textContent = entry ? entry.explain : "";
+	const rbox = dlg.querySelector("#dm-ratings");
+	const rhtml = entry && entry.rating ? demo_ratings_html(entry.rating, true) : "";
+	rbox.hidden = !rhtml;
+	rbox.innerHTML = rhtml;
 	dlg.querySelector("#dm-lib").href = "/library#" + encodeURIComponent(key);
 	dlg.hidden = false;
 	dlg._state = demo_mount(dlg.querySelector("#dm-body"), {

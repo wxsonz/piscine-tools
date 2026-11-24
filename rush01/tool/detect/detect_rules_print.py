@@ -4,7 +4,7 @@
 import re
 
 from .detect_hits import ev, ev_file, hit, where
-from .detect_read import read_int
+from cteam import cteam_int
 from .detect_roles import DIGIT_OUT, roles_reach
 from .detect_shapes import ID
 
@@ -65,7 +65,7 @@ def rules_write1(cx):
         fn = team["by_gid"][gid]
         for call in fn["calls"]:
             if call["name"] == "write" and len(call["args"]) == 3 \
-                    and read_int(call["args"][2], cx["defines"]) == 1:
+                    and cteam_int(call["args"][2], cx["defines"]) == 1:
                 return fn, call
     return None
 

@@ -2,7 +2,8 @@
 Tools that evaluate C Piscine rush projects: build, judge, explain the code.
 
 Run: `./rush00/tool/rush00 serve --open` (4242), `./rush01/tool/rush01 serve
---open` (4243)
+--open` (4243),
+`./rush02/tool/rush02 serve --open` (4244, provisional subject)
 Check everything: `python3 check/run.py` (`--rules`, `--quick`, `--flags`)
 
 Rules before each commit (optional, once per clone):
@@ -10,7 +11,7 @@ Rules before each commit (optional, once per clone):
 
 Layout:
 - `check/`: check the repo against the Code Book
-- `creader/`: read Norm-style C; `cview/`: draw it; `ctrace/`: trace it (gdb)
+- `creader/`: read Norm-style C; `cteam/`: a whole team's; `cview/`: draw it; `ctrace/`: trace it (gdb)
 - `gitclone/`: get a team from a git URL; `turnin/`: build and check it
 - `teamweb/`: the dashboard and team pages of rush01 and rush02
 - `look/`: fonts and style sheets every tool shares

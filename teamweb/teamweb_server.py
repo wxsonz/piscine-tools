@@ -8,6 +8,7 @@ Binds 127.0.0.1 only; skeleton copied from rush00.
   GET  /api/team/<name>     state + the full report
   GET  /api/source/<name>   source files + call graph (creader)
   GET  /api/catalog         app["catalog"]
+  GET  /api/notice          app["notice"], a line for the top of every page
   POST /api/upload /api/add /api/rerun
 """
 
@@ -131,6 +132,8 @@ def teamweb_handler(app, teams, site):
                     return self.send_json({"files": [], "graph": "",
                                            "notes": ["not evaluated yet"]})
                 return self.send_json(source_panel(team_dir, report))
+            if path == "/api/notice":
+                return self.send_json({"text": app.get("notice", "")})
             if path == "/api/catalog":
                 return self.send_json(app["catalog"])
             if path == "/favicon.ico":

@@ -6,7 +6,7 @@ the evaluator asks the question.
 
 import re
 
-from .detect_read import IDENT, TEXT_CAP, read_line
+from .cteam_read import IDENT, TEXT_CAP, cteam_line
 
 SHIFTS = {"<<", ">>", "<<=", ">>="}
 OPERATORS = {"&&", "||", "==", "!=", "<=", ">=", "<", ">", "+", "-", "*",
@@ -18,7 +18,7 @@ SHIFT_CAP = 8
 RETURNS_CAP = 4
 
 
-def ask_lines(team):
+def cteam_ask(team):
     """-> [{"kind", "file", "line", "text", "why"}]; kinds in this order:
     shift, complex, recursion, malloc."""
     out = []
@@ -38,7 +38,7 @@ def ask_lines(team):
 
 def ask_item(kind, fn, line, why):
     return {"kind": kind, "file": fn["file"], "line": line,
-            "text": read_line(fn["ctx"], line), "why": why}
+            "text": cteam_line(fn["ctx"], line), "why": why}
 
 
 def ask_body_tokens(fn):
@@ -142,7 +142,7 @@ def ask_malloc(fn):
         node = call["node"]
         if node is not None and node["k"] in ("if", "loop"):
             continue                    # malloc inside a condition: tested
-        text = read_line(fn["ctx"], call["line"])
+        text = cteam_line(fn["ctx"], call["line"])
         if node is not None and node["k"] == "return":
             out.append(ask_item("malloc", fn, call["line"],
                                 f"{fn['name']}() returns the malloc result: "

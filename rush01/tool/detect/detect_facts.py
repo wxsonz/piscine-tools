@@ -7,7 +7,7 @@ does not show is left out, never guessed.
 
 import re
 
-from .detect_read import read_int, read_walk
+from cteam import cteam_int, cteam_walk
 from .detect_roles import roles_reach
 from .detect_rules_data import rules_is_padded
 from .detect_shapes import shapes_index_roles
@@ -127,9 +127,9 @@ def facts_clue_layout(cx):
                     maps.setdefault(SIDES[side],
                                     f"{x['base']}[{x['idx'][0]}]")
             elif len(x["idx"]) == 2:
-                k = read_int(x["idx"][0], cx["defines"])
+                k = cteam_int(x["idx"][0], cx["defines"])
                 if k is not None and 0 <= k <= 3 \
-                        and read_int(x["idx"][1], cx["defines"]) is None:
+                        and cteam_int(x["idx"][1], cx["defines"]) is None:
                     kind = kind or "views"
                     maps.setdefault(SIDES[k], f"{x['base']}[{k}][..]")
     # 3. the text: shape, then each side's read
@@ -175,7 +175,7 @@ def facts_side_of_offset(idx, n, defines):
     if not m:
         return None
     for part in (m.group(1), m.group(2)):
-        v = read_int(part, defines)
+        v = cteam_int(part, defines)
         if v in (n, 2 * n, 3 * n):
             return v // n
         k = re.fullmatch(r"([23])\s*\*\s*[A-Za-z_]\w*|[A-Za-z_]\w*\s*\*\s*"
@@ -266,7 +266,7 @@ def facts_solve(cx):
                             f"({main['file']}:{call['line']})")
             continue
         node = call["node"] if in_cond else guarded[-1]["node"]
-        kids = [k for br in node["branches"] for k in read_walk(br["kids"])]
+        kids = [k for br in node["branches"] for k in cteam_walk(br["kids"])]
         if any('"Error' in k["text"] for k in kids) or any(
                 c["node"] is k and any(
                     roles_reach(team, t, 2) & error_gids
@@ -300,7 +300,7 @@ def facts_branches_to_error(team, outer, error_gids):
                     r"\b%s\b" % re.escape(name), node["text"]):
                 continue
             for br in node["branches"]:
-                for k in read_walk(br["kids"]):
+                for k in cteam_walk(br["kids"]):
                     for c in t["calls"]:
                         if c["node"] is k and (t["gid"] in error_gids or any(
                                 roles_reach(team, x, 2) & error_gids

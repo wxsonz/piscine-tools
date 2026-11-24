@@ -9,7 +9,8 @@ Kind: edge
 `turnin/*.py`, `tests/turnin/`, what it writes in the work dirs it is given.
 
 ## Publishes
-- `turnin_run(cmd, cwd, timeout_ms, env, cap_bytes) -> {"stdout", "stderr"
+- `turnin_run(cmd, cwd, timeout_ms, env, cap_bytes,
+  stdin_abs) -> {"stdout", "stderr"
   (bytes), "exit", "signal", "timed_out", "over_cap", "time_ms", "error"}`;
   `turnin_run_many(jobs, worker)`: the same for many, 4 at a time.
 - `turnin_find_ex_dir(team, want) -> (dir, no_ex_dir)`, `turnin_copy(team,
@@ -34,7 +35,8 @@ Result shapes: rush01/tool/SHAPES.md "judge result" (same names there).
 
 ## Behaviours (one test each)
 - **B1** When a program loops, then it is killed at its timeout; its output is
-  capped; its stdin is empty.
+  capped; its stdin is empty
+  or the file it was given.
 - **B2** When make works, then the binary is there; a handed-in binary is never
   run; a make that makes no binary is not built.
 - **B3** When flags are given to `turnin_make_env`, then the team's Makefile

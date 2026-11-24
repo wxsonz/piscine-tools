@@ -380,7 +380,7 @@ svg.graph .node:hover rect{stroke-width:3}
 @keyframes head-bob{0%{transform:translate(-50%,0)}100%{transform:translate(-50%,-3px)}}
 @keyframes elim-flash{0%{transform:scale(1.3);opacity:1}100%{transform:scale(.9);opacity:.55}}
 @media (prefers-reduced-motion:reduce){
-  .sky-box,.sky-beam,.sky-clue .chip,.sky-cell,.ptok,.ptok .phead,.dslot,.dword,.dm-cell,.dc-cell,.dc-pip,.bit-led,.fsm-node,.dp-pkt,.dp-fresh,.demo-op-pill,.anim-slide{animation:none!important;transition:none!important}
+  .sky-box,.sky-beam,.sky-clue .chip,.sky-cell,.ptok,.ptok .phead,.dslot,.dword,.dm-cell,.dc-cell,.dc-pip,.bit-led,.fsm-node,.dp-pkt,.dp-fresh,.demo-op-pill,.anim-slide,.rt-card,.rt-pip{animation:none!important;transition:none!important}
 }
 
 .demo-modal{position:fixed;inset:0;z-index:50;background:#1E2A3AB8;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
@@ -398,6 +398,31 @@ svg.graph .node:hover rect{stroke-width:3}
 .lib-item.on{border-color:var(--ink);background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--teal)}
 .lib-item.on .tier{background:var(--gold);color:var(--ink)}
 .lib-stage h2{font:400 36px/1.1 var(--marker);margin:2px 0 6px}
+.lib-ratings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 12px}
+@media (max-width:720px){.lib-ratings{grid-template-columns:1fr}}
+.lib-ratings.compact{gap:7px;margin:6px 0 8px}
+.rt-card{display:flex;flex-direction:column;gap:5px;padding:8px 11px;border:2px solid var(--border-hi,var(--ink));border-radius:10px 4px 10px 4px;
+  background:var(--paper);box-shadow:3px 3px 0 var(--shadow);animation:slot-slide .24s cubic-bezier(.22,1.25,.36,1) calc(var(--d,0) * 55ms) backwards}
+.lib-ratings.compact .rt-card{padding:6px 8px;gap:4px;box-shadow:2px 2px 0 var(--shadow)}
+.rt-card.ok{border-color:var(--teal);box-shadow:3px 3px 0 var(--teal)}
+.rt-card.low{border-color:var(--orange);box-shadow:3px 3px 0 var(--orange)}
+.lib-ratings.compact .rt-card.ok{box-shadow:2px 2px 0 var(--teal)}
+.lib-ratings.compact .rt-card.low{box-shadow:2px 2px 0 var(--orange)}
+.rt-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.rt-name{font:12.5px var(--marker);letter-spacing:.04em;color:var(--body);text-transform:uppercase}
+.lib-ratings.compact .rt-name{font-size:11px}
+.rt-num{font:700 13.5px var(--mono);color:var(--ink)}
+.rt-card.ok .rt-num{color:var(--teal)}
+.rt-card.low .rt-num{color:var(--orange-t)}
+.rt-pips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.rt-pip{display:block;height:8px;border:2px solid var(--border-hi,var(--ink));border-radius:3px;background:var(--card)}
+.rt-pip.on{animation:cell-pop .26s cubic-bezier(.22,1.35,.36,1) calc(var(--p,0) * 45ms + 70ms) backwards}
+.rt-card.ok .rt-pip.on{background:var(--teal);border-color:var(--teal)}
+.rt-card.mid .rt-pip.on{background:var(--gold-hi);border-color:var(--ink)}
+.rt-card.low .rt-pip.on{background:var(--orange);border-color:var(--orange)}
+.rt-tag{font:700 12.5px/1.25 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.lib-ratings.compact .rt-tag{font-size:11.5px}
+.rt-why{margin:0;font:15px/1.25 var(--hand);color:var(--body)}
 .cmp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 10px}
 .cmp-bar .sp{flex:1}
 .cmp-bar select{font-size:17px;background:var(--card);border:0;border-bottom:2px solid var(--ink);max-width:260px}
@@ -632,3 +657,8 @@ svg.graph .node:hover rect{stroke-width:3}
 :root[data-theme="dark"] .gate.stop{border-color:var(--orange);box-shadow:4px 4px 0 var(--orange)}
 :root[data-theme="dark"] .vs-track{border-color:var(--border-hi);background:var(--paper)}
 :root[data-theme="dark"] .vs-emblem{text-shadow:3px 3px 0 var(--shadow)}
+:root[data-theme="dark"] .rt-card{background:var(--well);border-color:var(--border-hi)}
+:root[data-theme="dark"] .rt-card.ok{border-color:var(--teal)}
+:root[data-theme="dark"] .rt-card.low{border-color:var(--orange)}
+:root[data-theme="dark"] .rt-pip{background:var(--paper);border-color:var(--border)}
+:root[data-theme="dark"] .rt-card.mid .rt-pip.on{background:var(--gold-hi);border-color:var(--gold-hi)}

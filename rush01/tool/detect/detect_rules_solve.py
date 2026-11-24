@@ -6,7 +6,7 @@ intersection, or dancing links, relative to the recursion.
 import re
 
 from .detect_hits import ev, ev_file, hit, where
-from .detect_read import read_int, read_walk
+from cteam import cteam_int, cteam_walk
 from .detect_roles import roles_reach
 from .detect_rules_data import (MASK, MASK_TEST, rule_data_bits,
                                 rule_data_cand, rules_write_ev)
@@ -137,14 +137,14 @@ def rules_reset_ev(cx):
     g = cx["grid"]
     for lp in cx["loops"]:
         for x in lp["writes"]:
-            if read_int(x["assign"]["rhs"], cx["defines"]) == 0:
+            if cteam_int(x["assign"]["rhs"], cx["defines"]) == 0:
                 return ev(lp["fn"], x["line"], "puts the cell back to 0 when "
                           "the try failed (backtrack)")
     if g:
         for fn in cx["roles"]["rec"]:
             for x in fn["accesses"]:
                 if x["write"] and x["name"] == g["name"] \
-                        and read_int(x["assign"]["rhs"], cx["defines"]) == 0:
+                        and cteam_int(x["assign"]["rhs"], cx["defines"]) == 0:
                     return ev(fn, x["line"], "puts the cell back to 0 when "
                               "the try failed (backtrack)")
     return None
@@ -214,7 +214,7 @@ def rules_perm_gen_ev(cx):
                          for x in fn["accesses"]):
             continue
         for loop in [n for n in fn["nodes"] if n["k"] == "loop"]:
-            kids = list(read_walk(loop["kids"]))
+            kids = list(cteam_walk(loop["kids"]))
             has_rec = any(any(t["gid"] in rec
                               for t in team["by_name"].get(c["name"], []))
                           and any(s["node"] is loop for s in c["stack"])
@@ -230,7 +230,7 @@ def rules_perm_gen_ev(cx):
             used_arr = None
             used_line = None
             for name, xs in by_arr.items():
-                vals = {read_int(x["assign"]["rhs"], cx["defines"])
+                vals = {cteam_int(x["assign"]["rhs"], cx["defines"])
                         for x in xs}
                 if 0 in vals and 1 in vals:
                     used_arr = name
@@ -403,7 +403,7 @@ def rule_solve_bt_iter(cx):
         for loop in [n for n in fn["nodes"] if n["k"] == "loop"]:
             # 1. a position that goes forward and back in this loop: the
             #    loop's own variable, or the cell index (`while (1)` loops)
-            kids = list(read_walk(loop["kids"]))
+            kids = list(cteam_walk(loop["kids"]))
             inside = [a for a in fn["assigns"]
                       if any(a["node"] is k for k in kids)]
             fwd = {a["lhs"] for a in inside if a["op"] in ("++", "+=")
@@ -520,7 +520,7 @@ def rules_odometer(cx):
     n = cx["n"]
     for fn in cx["solve_fns"]:
         for loop in [n for n in fn["nodes"] if n["k"] == "loop"]:
-            kids = list(read_walk(loop["kids"]))
+            kids = list(cteam_walk(loop["kids"]))
             inside = [a for a in fn["assigns"]
                       if any(a["node"] is k for k in kids)]
             cell = [a for a in inside if a["lhs"].startswith(g["name"] + "[")]
@@ -528,11 +528,11 @@ def rules_odometer(cx):
             up_b = [a for a in cell if a["op"] in ("++", "+=")
                     or re.search(r"\+\s*1$", a["rhs"])]
             up_r = [a for a in cell if a["op"] == "="
-                    and read_int(a["rhs"], cx["defines"]) in (0, 1)]
+                    and cteam_int(a["rhs"], cx["defines"]) in (0, 1)]
             dn_b = [a for a in cell if a["op"] in ("--", "-=")
                     or re.search(r"-\s*1$", a["rhs"])]
             dn_r = [a for a in cell if a["op"] == "=" and (
-                read_int(a["rhs"], cx["defines"]) == n
+                cteam_int(a["rhs"], cx["defines"]) == n
                 or re.fullmatch(ID, a["rhs"]))]
             bumps, resets = (up_b, up_r) if (up_b and up_r) else (dn_b, dn_r)
             # 2. carry index moves monotonically (never both ++ and -- on same var)
@@ -634,7 +634,7 @@ def rule_solve_hardcode(cx):
     consts = []
     if cx["grid"]:
         consts = [(fn, x) for fn, x in cx["grid"]["writes"]
-                  if all(read_int(i, cx["defines"]) is not None
+                  if all(cteam_int(i, cx["defines"]) is not None
                          for i in x["idx"])
                   and shapes_is_const(x["assign"]["rhs"], cx["defines"])]
     if not lits and len(consts) < 16:
@@ -676,7 +676,7 @@ def rule_solve_prefill(cx):
             if not rule:
                 continue
             kids = [k for br in node["branches"][:1]
-                    for k in read_walk(br["kids"])]
+                    for k in cteam_walk(br["kids"])]
             writes = any(x["write"] and x["name"] == g["name"] and any(
                 x["assign"]["node"] is k for k in kids)
                 for x in fn["accesses"])
@@ -707,7 +707,7 @@ def rules_prefill_rule(cond, grid_name, defines, n):
     for lhs, op, rhs in shapes_atoms(cond):
         if op != "==" or "[" not in lhs or lhs.startswith(grid_name + "["):
             continue
-        v = read_int(rhs, defines)
+        v = cteam_int(rhs, defines)
         if "+" in lhs and v == n + 1:
             return "pair"
         if v == n or (v is None and re.fullmatch(ID, rhs)):
@@ -796,7 +796,7 @@ def rule_solve_mrv(cx):
                   and re.fullmatch(ID, a[0]) and re.fullmatch(ID, a[2])]
             if not lt:
                 continue
-            kids = list(read_walk(node["branches"][0]["kids"]))
+            kids = list(cteam_walk(node["branches"][0]["kids"]))
             assigns = [a for a in f["assigns"]
                        if any(a["node"] is k for k in kids)]
             # updates the min tracker AND saves at least one cell coordinate
@@ -826,10 +826,10 @@ def rule_solve_propagate(cx):
             if not m:
                 continue
             flag = m.group(1)
-            kids = list(read_walk(loop["kids"]))
+            kids = list(cteam_walk(loop["kids"]))
             inside = [a for a in fn["assigns"]
                       if any(a["node"] is k for k in kids)]
-            vals = {read_int(a["rhs"], cx["defines"])
+            vals = {cteam_int(a["rhs"], cx["defines"])
                     for a in inside if a["lhs"] == flag and a["op"] == "="}
             if not ({0, 1} <= vals):
                 continue

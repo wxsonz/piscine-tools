@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""rush02 CLI launcher: everything is in rush02_wiring.py (the wiring file)."""
+import os
+import sys
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(os.path.dirname(HERE))]
+from rush02_wiring import main  # noqa: E402
+sys.exit(main(sys.argv[1:]))

@@ -1,6 +1,7 @@
 """The catalog of approaches (PLAN.md §7.3): every id with its name, a plain
-2-3 line explanation, 1-3 defense questions and a demo id. Text only; the
-rules that recognise each id live in detect_rules.py.
+2-3 line explanation, 1-3 defense questions, 3-axis ratings (complexity,
+effectiveness, implementation) and a demo id. Text only; the rules that
+recognise each id live in detect_rules.py.
 """
 
 # (id, tier, name, explain, questions); part is the id's prefix
@@ -182,6 +183,152 @@ ENTRIES = [
       "How does ft_putstr know where the string ends?"]),
 ]
 
+
+def rate(complexity, effectiveness, implementation):
+    axes = (("complexity", complexity), ("effectiveness", effectiveness),
+            ("implementation", implementation))
+    return {k: {"score": v[0], "label": v[1], "why": v[2]} for k, v in axes}
+
+
+RATINGS = {
+    "parse.fixed": rate(
+        (5, "O(n) · O(1) mem", "direct even/odd index check in one pass"),
+        (3, "4x4 only", "strict on 4x4, breaks on bonus sizes"),
+        (5, "very simple", "one loop checking length 31 and stride 2")),
+    "parse.scan": rate(
+        (5, "O(n) · O(1) mem", "single scan without allocating"),
+        (5, "any N, strict", "cleanly handles 4x4 and bonus sizes"),
+        (4, "clean", "clear loop with digit/space checks")),
+    "parse.split": rate(
+        (3, "O(n) + mallocs", "allocates an array of token strings"),
+        (4, "flexible", "easy to check token length, needs space rules"),
+        (3, "moderate", "requires ft_split and freeing every token")),
+    "parse.atoi": rate(
+        (4, "O(n) · O(1) mem", "single pass with arithmetic per token"),
+        (3, "accepts '04'", "often allows leading zeros or signs"),
+        (3, "moderate", "heavier than needed for single-digit clues")),
+    "parse.fsm": rate(
+        (5, "O(n) · O(1) mem", "one pass with a single state variable"),
+        (5, "exact grammar", "enforces alternating digit and space strictly"),
+        (4, "clean", "clear two-state transition logic")),
+    "parse.none": rate(
+        (5, "O(n) minimal", "copies digits without validation"),
+        (1, "accepts junk", "lets malformed inputs pass silently"),
+        (5, "trivial", "no error handling at all")),
+    "data.grid2d": rate(
+        (5, "O(1) direct", "contiguous stack array [r][c]"),
+        (4, "fixed max N", "great for 4x4, fixed cap for bonus"),
+        (5, "simplest", "natural [row][col] indexing, no malloc")),
+    "data.padded": rate(
+        (5, "O(1) direct", "grid and clue border in one array"),
+        (4, "clues inline", "keeps board and edge clues together"),
+        (4, "clean", "remember the +1 offset for inner cells")),
+    "data.malloc2d": rate(
+        (4, "O(1) · 2 hops", "pointer indirection per row on heap"),
+        (5, "dynamic N", "sizes cleanly to any bonus N at runtime"),
+        (2, "tricky free", "multiple mallocs and error-path frees")),
+    "data.flat": rate(
+        (5, "O(1) flat RAM", "single contiguous array [r * n + c]"),
+        (5, "any N", "works with one malloc or stack array"),
+        (4, "clean", "simple pos -> (r, c) index math")),
+    "data.char": rate(
+        (5, "1B / cell", "tiny footprint, ready for write()"),
+        (4, "digits 1..9", "covers 4x4..9x9 without int conversion"),
+        (4, "clean", "compare chars '1'..'9' directly")),
+    "data.struct": rate(
+        (5, "O(1) via ptr", "one pointer carries size, clues and grid"),
+        (5, "clean API", "keeps helper functions under 4 params (Norm)"),
+        (4, "clean", "small header struct, tidy function calls")),
+    "data.bits": rate(
+        (5, "O(1) bit ops", "tests duplicates with one bitwise AND"),
+        (5, "fast pruning", "eliminates row/col scan loops"),
+        (3, "moderate", "must set and clear (1 << v) symmetrically")),
+    "data.cand": rate(
+        (4, "extra grid", "tracks allowed values per cell"),
+        (5, "smart search", "enables MRV and constraint propagation"),
+        (2, "tricky undo", "must restore candidate sets on backtrack")),
+    "solve.hardcode": rate(
+        (5, "O(1) lookup", "no search at all"),
+        (1, "fails unseen", "breaks on every puzzle outside the table"),
+        (5, "trivial", "just string compares and fixed grids")),
+    "solve.brute16": rate(
+        (1, "O(4^16)", "4 billion states, never finishes in time"),
+        (1, "times out", "cannot solve even simple 4x4 puzzles"),
+        (5, "trivial", "naive fill-all-cells recursion")),
+    "solve.brute_perm_loops": rate(
+        (2, "O(24^4)", "331,776 full grids checked at the end"),
+        (2, "slow, 4x4 only", "works on 4x4, cannot scale to 5x5"),
+        (4, "simple", "four nested loops over 24 row orders")),
+    "solve.bt_end": rate(
+        (1, "no pruning", "discovers clashes only when board is full"),
+        (2, "very slow", "times out on hard or unsolvable grids"),
+        (5, "very simple", "plain recursion with one end check")),
+    "solve.bt_unique": rate(
+        (3, "Latin pruning", "stops row/col duplicates immediately"),
+        (4, "solid 4x4", "solves 4x4 fast, struggles past 5x5"),
+        (5, "classic", "shortest reliable solver for mandatory 4x4")),
+    "solve.bt_clue_line": rate(
+        (4, "line pruning", "kills bad branches as soon as a line fills"),
+        (5, "fast 4x4–6x6", "handles hard and unsolvable puzzles well"),
+        (4, "clean", "small upgrade over bt_unique, huge speedup")),
+    "solve.bt_iter": rate(
+        (3, "O(1) stack", "same search tree without recursion frames"),
+        (4, "solid 4x4", "matches recursive unique backtracking"),
+        (2, "manual state", "hand-rolled forward/backtrack pointer logic")),
+    "solve.row_perm": rate(
+        (4, "row-at-a-time", "only tries valid permutations per row"),
+        (4, "fast 4x4", "very quick on 4x4, harder to generalize"),
+        (3, "moderate", "needs a 24-row table or perm generator")),
+    "solve.prefill": rate(
+        (4, "cuts tree", "locks forced cells before search starts"),
+        (5, "instant clues", "speeds up both 4x4 and bonus sizes"),
+        (3, "moderate", "several deduction rules to get exact")),
+    "solve.cands": rate(
+        (4, "small branch", "tries only live candidates per cell"),
+        (5, "scales to N", "handles larger bonus boards cleanly"),
+        (2, "tricky undo", "copying or restoring candidate masks")),
+    "solve.bits": rate(
+        (5, "O(1) dup test", "bitmask checks replace inner loops"),
+        (5, "very fast", "sharp speedup inside deep search"),
+        (3, "moderate", "careful bit set/clear on backtrack")),
+    "solve.partial_prune": rate(
+        (5, "early kill", "prunes half-filled lines immediately"),
+        (5, "scales 7x7+", "crushes deep unsolvable branches"),
+        (2, "subtle math", "partial visibility bounds are easy to over-prune")),
+    "solve.mrv": rate(
+        (5, "min branch", "expands the tightest cell first"),
+        (5, "scales 9x9", "dramatically shrinks bonus search trees"),
+        (2, "tricky", "candidate tracking plus cell selection")),
+    "solve.propagate": rate(
+        (5, "cascades", "deduces forced cells after every move"),
+        (5, "crushes 9x9", "solves tough bonus grids near-instantly"),
+        (1, "complex", "fixpoint loop with full state rollback")),
+    "solve.line_solver": rate(
+        (5, "whole lines", "filters valid line permutations jointly"),
+        (5, "scales well", "strong deduction on every row and col"),
+        (1, "heavy", "large line tables and intersection logic")),
+    "solve.dlx": rate(
+        (5, "exact cover", "Algorithm X with O(1) link cover/uncover"),
+        (5, "very fast", "general solver for constrained grids"),
+        (1, "hardest", "doubly linked toroidal matrix in C")),
+    "print.char": rate(
+        (2, "32+ write()", "one syscall per digit, space and newline"),
+        (5, "exact output", "works cleanly for any board size"),
+        (5, "very simple", "few lines with ft_putchar")),
+    "print.line": rate(
+        (4, "N write()", "one syscall per row"),
+        (5, "clean", "tiny stack buffer, works for any N"),
+        (4, "simple", "fills one row buffer and writes it")),
+    "print.board": rate(
+        (5, "1 write()", "single syscall for the entire grid"),
+        (5, "fastest I/O", "clean atomic output on stdout"),
+        (4, "simple", "straightforward buffer index calculation")),
+    "print.putstr": rate(
+        (4, "1 write()", "writes the built string at once"),
+        (5, "clean output", "easy to inspect before printing"),
+        (3, "moderate", "needs allocation or sizing plus free")),
+}
+
 PART_QUESTIONS = {
     "parse": ["Walk me through how argv[1] becomes your clues.",
               "What does your program print for \"4 3 2\"?"],
@@ -202,6 +349,7 @@ def catalog_entries():
         out.append({"id": rule_id, "part": rule_id.split(".")[0],
                     "tier": tier, "name": name, "explain": explain,
                     "questions": list(questions),
+                    "rating": RATINGS[rule_id],
                     "demo": rule_id.replace(".", "_")})
     return out
 

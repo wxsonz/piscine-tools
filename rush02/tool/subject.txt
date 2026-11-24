@@ -1,0 +1,16 @@
+# The rush02 subject, as data. Source: PDF v11.0 (July 2026). This batch's PDF
+# has not been seen: see rush02/decisions/001.
+name = rush02
+provisional = yes
+source = PDF v11.0, July 2026
+turn_in_dir = ex00
+binary = rush-02
+build = make fclean ; make
+allowed = write malloc free open read close
+error_text = Error\n
+dict_error_text = Dict Error\n
+error_on_stderr = note          # note | fail
+bonus_syntax = note             # note | fail: "-", ",", "and" in an answer
+dict_name = numbers.dict
+expected_files = Makefile makefile *.dict
+norm_flags = -R CheckForbiddenSourceHeader

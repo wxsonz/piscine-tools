@@ -1,0 +1,14 @@
+{"argv": [""], "dict": null, "expect": "error", "group": "format", "id": "format-01", "note": "empty", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["-1"], "dict": null, "expect": "error", "group": "format", "id": "format-02", "note": "negative", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["-42"], "dict": null, "expect": "error", "group": "format", "id": "format-03", "note": "negative", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["10.4"], "dict": null, "expect": "error", "group": "format", "id": "format-04", "note": "the subject's example", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["abc"], "dict": null, "expect": "error", "group": "format", "id": "format-05", "note": "letters", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["42a"], "dict": null, "expect": "error", "group": "format", "id": "format-06", "note": "letter at the end", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["a42"], "dict": null, "expect": "error", "group": "format", "id": "format-07", "note": "letter at the start", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["4 2"], "dict": null, "expect": "error", "group": "format", "id": "format-08", "note": "space inside", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["1,000"], "dict": null, "expect": "error", "group": "format", "id": "format-09", "note": "comma", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["--1"], "dict": null, "expect": "error", "group": "format", "id": "format-10", "note": "two signs", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["0x1A"], "dict": null, "expect": "error", "group": "format", "id": "format-11", "note": "hexadecimal", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["4."], "dict": null, "expect": "error", "group": "format", "id": "format-12", "note": "dot at the end", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": ["/"], "dict": null, "expect": "error", "group": "format", "id": "format-13", "note": "before 0", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}
+{"argv": [":"], "dict": null, "expect": "error", "group": "format", "id": "format-14", "note": "after 9", "number": null, "stdin": null, "text": null, "timeout_ms": 2000}

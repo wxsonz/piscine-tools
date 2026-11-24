@@ -16,16 +16,20 @@ READ_CHUNK_BYTES = 65536
 DRAIN_JOIN_S = 2
 
 
-def turnin_run(cmd, cwd, timeout_ms, env=None, cap_bytes=RUN_CAP_BYTES):
+def turnin_run(cmd, cwd, timeout_ms, env=None, cap_bytes=RUN_CAP_BYTES,
+               stdin_abs=os.devnull):
     """-> {"stdout", "stderr" (bytes, capped), "exit", "signal", "timed_out",
-    "over_cap", "time_ms", "error"}. Never raises for the program's fault."""
+    "over_cap", "time_ms", "error"}. Never raises for the program's fault.
+    stdin_abs: a file to read as standard input (None: empty)."""
     result = {"stdout": b"", "stderr": b"", "exit": None, "signal": None,
               "timed_out": False, "over_cap": False, "time_ms": 0, "error": ""}
     # 1. start it in its own session, so the whole group can be killed
     try:
-        proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                start_new_session=True)
+        with open(stdin_abs or os.devnull, "rb") as stdin:
+            proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=stdin,
+                                    stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE,
+                                    start_new_session=True)
     except OSError as e:
         result["error"] = str(e)
         return result

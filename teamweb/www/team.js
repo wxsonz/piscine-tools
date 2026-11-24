@@ -75,12 +75,12 @@ function team_render(report)
 		groups: judge.groups});
 	const x = page_extra(judge.groups);
 
-	/* 1. header and HUD: the sheet's outcome first, our bank apart */
+	/* 1. header and HUD: the rules' outcome first, our bank apart */
 	page_q("#sub").textContent = "evaluated " + report.made_at.replace("T", " ")
 		+ " · " + report.team_dir_abs;
-	page_q("#hud").innerHTML = "<span class=\"lv\">SHEET</span>"
+	page_q("#hud").innerHTML = `<span class="lv">${PAGE_RULES.word.toUpperCase()}</span>`
 		+ `<span class="n ${sh.cls}" title="${page_esc(sh.small)}">${page_esc(sh.text)}</span>`
-		+ "<span class=\"lbl\" title=\"our own bank, not the eval sheet\">EXTRA</span>"
+		+ "<span class=\"lbl\" title=\"our own bank\">EXTRA</span>"
 		+ `<span class="n x">${x.pass}/${x.pass + x.fail}</span>`;
 	/* 2. the gates, the hero (show + loadout), the deck */
 	for (const id of ["#gatebox", "#hero", "#deck-tabs", "#sheet", "#strip",
@@ -103,9 +103,9 @@ function team_render(report)
 	team_catalog();
 }
 
-/* ---- the gates: the eval sheet in its order --------------------------------- */
+/* ---- the gates: the rules in their order --------------------------------- */
 
-/* one gate per step of the sheet; state "ok" / "stop" / "check" / "na";
+/* one gate per step of the rules; state "ok" / "stop" / "check" / "na";
    goto: where its detail lives */
 function team_gate_list(report)
 {
@@ -137,18 +137,18 @@ function team_gate_list(report)
 	gates.push({title: "Allowed calls", goto: "strip",
 		state: by.forbidden ? "check" : "ok",
 		text: by.forbidden ? by.forbidden.text : "allowed functions only"});
-	/* 5. the eliminatory tests */
-	const e = judge.groups.evalsheet;
+	/* 5. the rules' own tests */
+	const e = judge.groups[PAGE_RULES.group];
 	if (e && e.pass + e.fail)
 	{
-		gates.push({title: "Eliminatory", goto: "group:evalsheet",
-			state: e.fail ? "stop" : "ok",
+		gates.push({title: PAGE_RULES.gate, goto: "group:" + PAGE_RULES.group,
+			state: e.fail ? PAGE_RULES.fail_state : "ok",
 			text: `${e.pass}/${e.pass + e.fail} pass`
-				+ (e.fail ? ": no points" : "")});
+				+ (e.fail ? PAGE_RULES.fail_note : "")});
 	}
 	else
 	{
-		gates.push({title: "Eliminatory", goto: "group:evalsheet", state: "na",
+		gates.push({title: PAGE_RULES.gate, goto: "group:" + PAGE_RULES.group, state: "na",
 			text: judge.built ? "not run: re-run" : "no binary"});
 	}
 	/* 6. malloc made to fail */
@@ -193,7 +193,7 @@ function team_gates(report)
 			+ `<span class="gs">${word} · ${page_esc(g.text)}</span></button></li>`;
 	}).join("");
 	page_q("#gates-note").textContent = first >= 0
-		? `The sheet stops at gate ${first + 1}. The gates after it were run `
+		? `The ${PAGE_RULES.word} stops at gate ${first + 1}. The gates after it were run `
 			+ "anyway: their results are facts, not points."
 		: "Nothing stops the evaluation. Click a gate for its detail.";
 }
@@ -325,7 +325,7 @@ function team_gate_goto(where)
 		team_reveal(el, true);
 }
 
-/* ---- the eval sheet -------------------------------------------------------- */
+/* ---- the rules: details -------------------------------------------------------- */
 
 const TEAM_ASK_KIND = {shift: "bit shift", complex: "complex", recursion: "recursion",
 	malloc: "malloc"};
@@ -335,29 +335,29 @@ function team_sheet(report)
 	const judge = report.judge;
 	const sub = report.subject;
 	const stops = judge.stops || [];
-	const elim = judge.groups.evalsheet;
+	const elim = judge.groups[PAGE_RULES.group];
 	const ask = report.detect.project.ask || [];
-	let out = "<span class=\"tape r\"></span><h3>Eval sheet: details</h3>";
+	let out = "<span class=\"tape r\"></span><h3>" + PAGE_RULES.title + "</h3>";
 
-	/* 1. preliminaries: what stops the evaluation, in the sheet's order */
+	/* 1. preliminaries: what stops the evaluation, in order */
 	if (stops.length)
 		out += page_stop_lines(stops);
 	else
 		out += "<p class=\"diag ok\">Preliminaries: nothing stops the evaluation.</p>";
-	/* 2. eliminatory tests: the sheet's inputs */
+	/* 2. the rules' own tests */
 	if (elim)
 	{
 		const total = elim.pass + elim.fail;
 
-		out += `<p class="diag ${elim.fail ? "warn" : "ok"}">Eliminatory tests: `
+		out += `<p class="diag ${elim.fail ? "warn" : "ok"}">${PAGE_RULES.gate}: `
 			+ `${elim.pass}/${total} pass`
-			+ (elim.fail ? " (the sheet: no points)" : "") + "</p>";
+			+ (elim.fail ? PAGE_RULES.fail_note : "") + "</p>";
 	}
-	/* 3. malloc made to fail: the sheet's "break their program" */
+	/* 3. malloc made to fail */
 	out += `<div id="sheet-malloc">${team_malloc_fail(judge.malloc_fail)}</div>`;
 	/* 4. bonus: the largest size, counted only when all else passed */
 	out += TOOL.bonus_html(judge.bonus);
-	/* 5. lines to ask about (the sheet's Explanation) */
+	/* 5. lines to ask about (the defense) */
 	if (ask.length)
 	{
 		out += "<p class=\"lab\">LINES TO ASK ABOUT</p><ul class=\"asks\">"
@@ -373,7 +373,7 @@ function team_sheet(report)
 	else
 		out += "<p class=\"hint\">No bit shifts, complex lines, recursion or "
 			+ "unchecked malloc found.</p>";
-	/* 6. the sheet's binary name vs the subject's */
+	/* 6. a sheet that runs another name than the subject's */
 	if (sub.sheet_binary && sub.sheet_binary !== sub.binary)
 	{
 		out += `<p class="hint">The sheet runs <code>./${page_esc(sub.sheet_binary)}</code>; `
@@ -402,7 +402,7 @@ function team_malloc_fail(m)
 		return `#${t.nth} ${t.signal || t.outcome}`;
 	}).join(" · ");
 	return `<p class="diag warn">malloc made to fail: it breaks (${page_esc(how)}): `
-		+ "Crash (sheet)</p>"
+		+ PAGE_RULES.crash_word + "</p>"
 		+ (m.note ? `<p class="hint">${page_esc(m.note)}</p>` : "");
 }
 
@@ -476,6 +476,8 @@ function team_strip(report)
 		facts.push(team_fact("warn", "malloc'd memory is never freed"));
 	if (project.bonus)
 		facts.push(team_fact("", "bonus sizes attempted"));
+	for (const f of TOOL.project_facts(judge))
+		facts.push(team_fact(f.cls, page_esc(f.text)));
 	/* 5. sanitizer, authors, the timing cross-check */
 	facts.push(team_sanitizer(judge.sanitizer));
 	if (project.authors)
@@ -676,8 +678,7 @@ function team_runs(judge)
 	const line = page_diagnosis_line(judge.diagnosis);
 	const groups = [];
 	let out = "<span class=\"tape r\"></span><h3>Runs</h3><p class=\"hint\">"
-		+ "Eliminatory = the eval sheet's tests. Every other group is our own "
-		+ "bank: extra checks, harder than the sheet, to ask about, not points.</p>";
+		+ page_esc(PAGE_RULES.runs_note) + "</p>";
 
 	/* 1. no build, no runs */
 	if (!judge.built)
@@ -723,8 +724,8 @@ function team_runs(judge)
 				counts.push(`${c[k]} ${k}`);
 		}
 		out += `<details class="group ${cls}" data-group="${page_esc(group)}"${c.fail ? " open" : ""}>`
-			+ `<summary><span class="gname">${page_esc(group === "evalsheet"
-				? "Eliminatory tests (sheet)" : group)}</span>`
+			+ `<summary><span class="gname">${page_esc(group === PAGE_RULES.group
+				? PAGE_RULES.group_title : TOOL.group_title(group))}</span>`
 			+ `<span class="gcount">${counts.join(" · ")}</span></summary>`
 			+ "<div class=\"runswrap\"><table class=\"runs\"><thead><tr>"
 			+ "<th>id</th><th>verdict</th>"
@@ -911,6 +912,7 @@ function team_click(ev)
 
 function team_main()
 {
+	page_notice();
 	page_theme();
 	try
 	{

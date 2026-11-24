@@ -18,8 +18,8 @@ Kind: edge
   of them, tier 3 included as text).
 
 ## Uses
-- `creader/`: `Parsed`, `CTRL`, `TYPES`, `creader_build_graph`,
-  `creader_attach_authors`. Its gaps are worked around here (PLAN.md §7.1).
+- `cteam/`: `cteam_read`, `cteam_walk`, `cteam_int`, `cteam_line`, `cteam_ask`
+- `creader/`: `creader_attach_authors`
 
 ## Behaviours (one test each; tests use small C snippets written in the test)
 - **B1** Each parse / data / print entry and each tier 0–3 solve entry is

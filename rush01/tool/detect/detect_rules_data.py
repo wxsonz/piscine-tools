@@ -5,7 +5,7 @@ plus the add-on structures (bit masks, candidate lists).
 import re
 
 from .detect_hits import ev, ev_file, hit, where
-from .detect_read import read_int
+from cteam import cteam_int
 from .detect_shapes import ID
 
 MASK = re.compile(r"(%s)((?:\[[^\]]+\]){1,3})\s*(\|=|&=|\^=)\s*~?\s*\(?\s*"
@@ -51,7 +51,7 @@ def rules_is_padded(cx, found):
     if len(dims) != 2:
         return False
     n = cx["n"]
-    vals = [read_int(d, cx["defines"]) for d in dims]
+    vals = [cteam_int(d, cx["defines"]) for d in dims]
     if vals[0] == vals[1] == n + 2:
         return True
     return all(re.fullmatch(r"%s\s*\+\s*2" % ID, d) for d in dims)
@@ -95,7 +95,7 @@ def rule_data_padded(cx):
     for fn in cx["team"]["funcs"]:
         for x in fn["accesses"]:
             if x["name"] == g["name"] and len(x["idx"]) == 2 and any(
-                    read_int(i, cx["defines"]) in (0, n + 1) for i in x["idx"]):
+                    cteam_int(i, cx["defines"]) in (0, n + 1) for i in x["idx"]):
                 border = ev(fn, x["line"], "reads a clue from the border row "
                             "or column")
                 break
@@ -225,7 +225,7 @@ def rule_data_cand(cx):
     req = None
     for fn in team["funcs"]:
         for d in fn["decls"]:
-            vals = [read_int(x, cx["defines"]) for x in d["dims"]]
+            vals = [cteam_int(x, cx["defines"]) for x in d["dims"]]
             if len(vals) == 3 and vals[0] == vals[1] == n \
                     and vals[2] in (n, n + 1):
                 req = ev(fn, d["line"], "one list of possible values per "
@@ -241,7 +241,7 @@ def rule_data_cand(cx):
     for fn in cx["solve_fns"]:
         for x in fn["accesses"]:
             if x["write"] and len(x["idx"]) == 3 \
-                    and read_int(x["assign"]["rhs"], cx["defines"]) != 1:
+                    and cteam_int(x["assign"]["rhs"], cx["defines"]) != 1:
                 sup.append(ev(fn, x["line"], "values are crossed out (and "
                               "put back)"))
                 break

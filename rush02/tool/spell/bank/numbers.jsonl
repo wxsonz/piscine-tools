@@ -1,0 +1,42 @@
+{"argv": ["1"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-01", "note": "", "number": "1", "stdin": null, "text": "one", "timeout_ms": 2000}
+{"argv": ["7"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-02", "note": "", "number": "7", "stdin": null, "text": "seven", "timeout_ms": 2000}
+{"argv": ["10"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-03", "note": "", "number": "10", "stdin": null, "text": "ten", "timeout_ms": 2000}
+{"argv": ["11"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-04", "note": "", "number": "11", "stdin": null, "text": "eleven", "timeout_ms": 2000}
+{"argv": ["13"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-05", "note": "", "number": "13", "stdin": null, "text": "thirteen", "timeout_ms": 2000}
+{"argv": ["15"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-06", "note": "", "number": "15", "stdin": null, "text": "fifteen", "timeout_ms": 2000}
+{"argv": ["19"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-07", "note": "", "number": "19", "stdin": null, "text": "nineteen", "timeout_ms": 2000}
+{"argv": ["20"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-08", "note": "", "number": "20", "stdin": null, "text": "twenty", "timeout_ms": 2000}
+{"argv": ["21"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-09", "note": "", "number": "21", "stdin": null, "text": "twenty one", "timeout_ms": 2000}
+{"argv": ["38"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-10", "note": "", "number": "38", "stdin": null, "text": "thirty eight", "timeout_ms": 2000}
+{"argv": ["69"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-11", "note": "", "number": "69", "stdin": null, "text": "sixty nine", "timeout_ms": 2000}
+{"argv": ["90"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-12", "note": "", "number": "90", "stdin": null, "text": "ninety", "timeout_ms": 2000}
+{"argv": ["99"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-13", "note": "", "number": "99", "stdin": null, "text": "ninety nine", "timeout_ms": 2000}
+{"argv": ["100"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-14", "note": "", "number": "100", "stdin": null, "text": "one hundred", "timeout_ms": 2000}
+{"argv": ["101"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-15", "note": "", "number": "101", "stdin": null, "text": "one hundred one", "timeout_ms": 2000}
+{"argv": ["110"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-16", "note": "", "number": "110", "stdin": null, "text": "one hundred ten", "timeout_ms": 2000}
+{"argv": ["115"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-17", "note": "", "number": "115", "stdin": null, "text": "one hundred fifteen", "timeout_ms": 2000}
+{"argv": ["200"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-18", "note": "", "number": "200", "stdin": null, "text": "two hundred", "timeout_ms": 2000}
+{"argv": ["342"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-19", "note": "", "number": "342", "stdin": null, "text": "three hundred forty two", "timeout_ms": 2000}
+{"argv": ["519"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-20", "note": "", "number": "519", "stdin": null, "text": "five hundred nineteen", "timeout_ms": 2000}
+{"argv": ["999"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-21", "note": "", "number": "999", "stdin": null, "text": "nine hundred ninety nine", "timeout_ms": 2000}
+{"argv": ["1000"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-22", "note": "", "number": "1000", "stdin": null, "text": "one thousand", "timeout_ms": 2000}
+{"argv": ["1001"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-23", "note": "", "number": "1001", "stdin": null, "text": "one thousand one", "timeout_ms": 2000}
+{"argv": ["1010"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-24", "note": "", "number": "1010", "stdin": null, "text": "one thousand ten", "timeout_ms": 2000}
+{"argv": ["1100"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-25", "note": "", "number": "1100", "stdin": null, "text": "one thousand one hundred", "timeout_ms": 2000}
+{"argv": ["2019"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-26", "note": "", "number": "2019", "stdin": null, "text": "two thousand nineteen", "timeout_ms": 2000}
+{"argv": ["9999"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-27", "note": "", "number": "9999", "stdin": null, "text": "nine thousand nine hundred ninety nine", "timeout_ms": 2000}
+{"argv": ["10000"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-28", "note": "", "number": "10000", "stdin": null, "text": "ten thousand", "timeout_ms": 2000}
+{"argv": ["11011"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-29", "note": "", "number": "11011", "stdin": null, "text": "eleven thousand eleven", "timeout_ms": 2000}
+{"argv": ["12345"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-30", "note": "", "number": "12345", "stdin": null, "text": "twelve thousand three hundred forty five", "timeout_ms": 2000}
+{"argv": ["70707"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-31", "note": "", "number": "70707", "stdin": null, "text": "seventy thousand seven hundred seven", "timeout_ms": 2000}
+{"argv": ["100001"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-32", "note": "", "number": "100001", "stdin": null, "text": "one hundred thousand one", "timeout_ms": 2000}
+{"argv": ["110000"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-33", "note": "", "number": "110000", "stdin": null, "text": "one hundred ten thousand", "timeout_ms": 2000}
+{"argv": ["219017"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-34", "note": "", "number": "219017", "stdin": null, "text": "two hundred nineteen thousand seventeen", "timeout_ms": 2000}
+{"argv": ["999999"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-35", "note": "", "number": "999999", "stdin": null, "text": "nine hundred ninety nine thousand nine hundred ninety nine", "timeout_ms": 2000}
+{"argv": ["1000000"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-36", "note": "", "number": "1000000", "stdin": null, "text": "one million", "timeout_ms": 2000}
+{"argv": ["1000042"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-37", "note": "", "number": "1000042", "stdin": null, "text": "one million forty two", "timeout_ms": 2000}
+{"argv": ["1001000"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-38", "note": "", "number": "1001000", "stdin": null, "text": "one million one thousand", "timeout_ms": 2000}
+{"argv": ["12000000"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-39", "note": "", "number": "12000000", "stdin": null, "text": "twelve million", "timeout_ms": 2000}
+{"argv": ["305070009"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-40", "note": "", "number": "305070009", "stdin": null, "text": "three hundred five million seventy thousand nine", "timeout_ms": 2000}
+{"argv": ["1000000000"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-41", "note": "", "number": "1000000000", "stdin": null, "text": "one billion", "timeout_ms": 2000}
+{"argv": ["2147483647"], "dict": null, "expect": "text", "group": "numbers", "id": "numbers-42", "note": "", "number": "2147483647", "stdin": null, "text": "two billion one hundred forty seven million four hundred eighty three thousand six hundred forty seven", "timeout_ms": 2000}

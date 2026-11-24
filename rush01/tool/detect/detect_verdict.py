@@ -6,11 +6,11 @@ import os
 
 from creader import creader_attach_authors
 
-from .detect_ask import ask_lines
+from cteam import cteam_ask
 from .detect_catalog import catalog_by_id, catalog_part_questions
 from .detect_facts import facts_data, facts_parse, facts_print, facts_solve
 from .detect_hits import ev_file
-from .detect_read import read_int, read_team
+from cteam import cteam_int, cteam_read
 from .detect_roles import roles_find
 from .detect_rules import RULES, rules_context
 from .detect_rules_print import rules_print_walk
@@ -46,7 +46,7 @@ def verdict_first_file(team_dir_abs, ex_dir):
 
 def verdict_team(team_dir_abs, ex_dir):
     # 1. read; files that are not C stop the detection with a message
-    team, problems = read_team(team_dir_abs, ex_dir)
+    team, problems = cteam_read(team_dir_abs, ex_dir)
     if problems:
         first = problems[0].split(":", 1)[0]
         return verdict_failed("; ".join(problems),
@@ -197,7 +197,7 @@ def verdict_project(team, cx, facts):
     decls = [d for f in funcs for d in f["decls"]]
     decls += [g["decl"] for g in team["globals"]]
     for d in decls:
-        if any(read_int(x, team["defines"]) in BONUS_DIMS for x in d["dims"]):
+        if any(cteam_int(x, team["defines"]) in BONUS_DIMS for x in d["dims"]):
             bonus = True
     # 4. authorship from git, when the team folder is its own repo
     authors, commits = verdict_authors(team)
@@ -211,7 +211,7 @@ def verdict_project(team, cx, facts):
             "functions": len(funcs), "longest": longest,
             "never_freed": never_freed, "bonus": bonus,
             "authors": authors, "commits": commits,
-            "ask": ask_lines(team)}
+            "ask": cteam_ask(team)}
 
 
 def verdict_authors(team):
