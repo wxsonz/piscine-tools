@@ -1,5 +1,5 @@
-"""The HTTP server: routes, the JSON API and the static files of www/
-(CONTRACT.md). Binds 127.0.0.1 only; skeleton copied from rush00/tool/web.py.
+"""The HTTP server: routes, the JSON API and the static files (CONTRACT.md).
+Binds 127.0.0.1 only; skeleton copied from rush00.
 
   GET  /                    dashboard (www/dash.html)
   GET  /team/<name>         team page (www/team.html); 404 for unknown teams
@@ -19,8 +19,8 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
 
-from .web_source import source_panel
-from .web_teams import Teams
+from .teamweb_source import source_panel
+from .teamweb_teams import Teams
 
 WWW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "www")
 MAX_BODY = 60 * 1024 * 1024
@@ -31,20 +31,21 @@ TYPES = {".html": "text/html; charset=utf-8",
          ".ttf": "font/ttf", ".txt": "text/plain; charset=utf-8"}
 
 
-def web_serve(app, port=4243, open_browser=False):
+def teamweb_serve(app, site, port, open_browser=False):
     """Serve until Ctrl-C. app: {"repo_dir_abs", "report_dir_abs",
-    "evaluate", "clone", "catalog"} (CONTRACT.md)."""
+    "evaluate", "clone", "catalog"}; site: {"name", "parts", "www_dir_abs"}
+    (CONTRACT.md)."""
     # 1. folders, the team state, its worker and scanner
     os.makedirs(app["repo_dir_abs"], exist_ok=True)
     os.makedirs(app["report_dir_abs"], exist_ok=True)
-    teams = Teams(app)
+    teams = Teams(app, site["parts"])
     threading.Thread(target=teams.teams_work, daemon=True).start()
     threading.Thread(target=teams.teams_scan, daemon=True).start()
     # 2. the server, on localhost only
     server = ThreadingHTTPServer(("127.0.0.1", port),
-                                 web_make_handler(app, teams))
+                                 teamweb_handler(app, teams, site))
     url = f"http://localhost:{port}/"
-    print(f"rush01 dashboard: {url}\n  teams folder: {app['repo_dir_abs']}"
+    print(f"{site['name']} dashboard: {url}\n  teams folder: {app['repo_dir_abs']}"
           "\n  Ctrl-C to stop", flush=True)
     if open_browser:
         webbrowser.open(url)
@@ -56,9 +57,18 @@ def web_serve(app, port=4243, open_browser=False):
     server.server_close()
 
 
-def web_make_handler(app, teams):
+def static_path(top_abs, rel):
+    """rel inside top_abs, or None. normpath, not realpath: notebook.css and
+    fonts/ are symlinks into look/ on purpose; ".." still can't climb out."""
+    path = os.path.normpath(os.path.join(top_abs, rel))
+    if path.startswith(top_abs + os.sep) and os.path.isfile(path):
+        return path
+    return None
+
+
+def teamweb_handler(app, teams, site):
     class Handler(BaseHTTPRequestHandler):
-        server_version = "rush01"
+        server_version = site["name"]
 
         def log_message(self, fmt, *args):
             pass
@@ -128,10 +138,10 @@ def web_make_handler(app, teams):
             raise LookupError("not found")
 
         def static(self, rel):
-            # normpath, not realpath: notebook.css and fonts/ are symlinks
-            # into rush00 on purpose; ".." still can't climb out of www/
-            path = os.path.normpath(os.path.join(WWW, rel))
-            if not path.startswith(WWW + os.sep) or not os.path.isfile(path):
+            # the tool's own page first, then the shared one
+            path = (static_path(site["www_dir_abs"], rel)
+                    or static_path(WWW, rel))
+            if path is None:
                 raise LookupError("not found")
             with open(path, "rb") as fh:
                 ctype = TYPES.get(os.path.splitext(path)[1], "text/plain")

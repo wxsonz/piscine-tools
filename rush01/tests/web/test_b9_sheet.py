@@ -6,11 +6,14 @@ import shutil
 import subprocess
 import unittest
 
-PAGE_JS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__)))), "tool", "web", "www", "page.js")
+RUSH01 = os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
+TOOL_JS = os.path.join(RUSH01, "tool", "web", "www", "tool.js")
+PAGE_JS = os.path.join(os.path.dirname(RUSH01), "teamweb", "www", "page.js")
 RUN = """
 const vm = require("vm");
-const src = require("fs").readFileSync(process.argv[1], "utf8");
+const read = (p) => require("fs").readFileSync(p, "utf8");
+const src = read(process.argv[1]) + read(process.argv[2]);
 const box = {document: {addEventListener() {}, documentElement: {dataset: {}},
 	querySelector() { return null; }, querySelectorAll() { return []; }},
 	localStorage: {getItem() { return null; }, setItem() {}},
@@ -18,7 +21,7 @@ const box = {document: {addEventListener() {}, documentElement: {dataset: {}},
 box.window = box;
 vm.createContext(box);
 vm.runInContext(src + "; globalThis.sheet = page_sheet;", box);
-console.log(JSON.stringify(JSON.parse(process.argv[2]).map(box.sheet)));
+console.log(JSON.stringify(JSON.parse(process.argv[3]).map(box.sheet)));
 """
 SHEET = {"pass": 6, "fail": 0}
 
@@ -35,7 +38,8 @@ class TestB9Sheet(unittest.TestCase):
             {"built": True, "stops": [], "groups": {}},
             {"built": True, "stops": [{"level": "check", "key": "files"}],
              "groups": {"evalsheet": SHEET, "ok4": {"pass": 0, "fail": 9}}}]
-        done = subprocess.run(["node", "-e", RUN, PAGE_JS, json.dumps(cases)],
+        done = subprocess.run(["node", "-e", RUN, TOOL_JS, PAGE_JS,
+                               json.dumps(cases)],
                               capture_output=True, text=True)
         self.assertEqual(done.stderr, "")
         texts = [x["text"] for x in json.loads(done.stdout)]

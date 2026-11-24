@@ -6,15 +6,11 @@ result"). Never raises for the team's fault: failures are in the result.
 import os
 
 from puzzle import puzzle_diagnose
+from turnin import (turnin_build, turnin_copy, turnin_find_ex_dir,
+                    turnin_forbidden, turnin_list_files, turnin_norm,
+                    turnin_run, turnin_run_many, turnin_tools)
 
-from .judge_build import build_binary
-from .judge_files import copy_team, find_ex_dir, list_files
-from .judge_forbidden import check_forbidden
-from .judge_malloc import run_malloc_fail
-from .judge_norm import run_norm
-from .judge_probe import probe_tools
-from .judge_process import run_capped, run_many
-from .judge_sanitize import run_sanitizer
+from .judge_builds import run_malloc_fail, run_sanitizer
 from .judge_sheet import sheet_bonus, sheet_stops
 from .judge_verdict import (count_groups, diagnosis_cases, judge_run,
                             sum_timing)
@@ -29,29 +25,29 @@ def judge_team(team_dir_abs, subject, bank, work_dir_abs):
               "groups": {}, "timing": sum_timing([]), "diagnosis": None,
               "malloc_fail": {"ran": False, "mallocs": None, "tries": [],
                               "crashes": [], "note": "build failed: skipped"},
-              "stops": [], "bonus": None, "tools": probe_tools(cc)}
+              "stops": [], "bonus": None, "tools": turnin_tools(cc)}
     # 1. find ex00/, list and flag the files
-    ex_dir, no_ex_dir = find_ex_dir(team_dir_abs, subject["turn_in_dir"])
+    ex_dir, no_ex_dir = turnin_find_ex_dir(team_dir_abs, subject["turn_in_dir"])
     result["ex_dir"] = ex_dir
-    result["files"] = list_files(team_dir_abs, ex_dir, subject["turn_in_dir"])
+    result["files"] = turnin_list_files(team_dir_abs, ex_dir, subject["turn_in_dir"])
     result["files"]["no_ex_dir"] = no_ex_dir
     sources = [os.path.basename(rel) for rel in result["files"]["sources"]]
     # 2. copy the team and build the copy with the official command
     try:
-        copy_abs = copy_team(team_dir_abs, work_dir_abs)
+        copy_abs = turnin_copy(team_dir_abs, work_dir_abs)
     except OSError as e:
         copy_abs = None
         result["build_log"] = f"could not copy the team to the work dir: {e}"
     ex_abs = os.path.join(copy_abs or team_dir_abs, ex_dir)
     if copy_abs is not None:
-        result["built"], result["build_log"] = build_binary(
+        result["built"], result["build_log"] = turnin_build(
             ex_abs, list(subject["build"]), sources, subject["binary"])
     binary_abs = os.path.join(ex_abs, subject["binary"]) if result["built"] else None
     # 3. forbidden functions: the linked binary and the source
-    result["forbidden"] = check_forbidden(copy_abs or team_dir_abs, result["files"],
+    result["forbidden"] = turnin_forbidden(copy_abs or team_dir_abs, result["files"],
                                           binary_abs, subject["allowed"])
     # 4. norminette
-    result["norm"] = run_norm(ex_abs, ex_dir, result["files"], subject["norm_flags"])
+    result["norm"] = turnin_norm(ex_abs, ex_dir, result["files"], subject["norm_flags"])
     if not result["built"]:
         result["sanitizer"] = {"ran": False, "findings": [],
                                "note": "build failed: skipped"}
@@ -59,7 +55,7 @@ def judge_team(team_dir_abs, subject, bank, work_dir_abs):
         result["bonus"] = sheet_bonus(result, bank, subject, result["stops"])
         return result
     # 5. run the bank and 7. judge every run
-    raws = run_many(bank, lambda entry: run_capped(
+    raws = turnin_run_many(bank, lambda entry: turnin_run(
         [binary_abs] + entry["argv"], ex_abs, entry["timeout_ms"]))
     result["runs"] = [judge_run(entry, raw, subject) for entry, raw in zip(bank, raws)]
     # 6. sanitizer build on three paths

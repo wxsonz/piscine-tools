@@ -1,6 +1,6 @@
 """Run one untrusted process: stdin /dev/null, its own session, a timeout and
-an output cap (AGENTS.md rule 7, judge/CONTRACT.md "Rules here"). Also a small
-thread pool for many runs. Copied in spirit from rush00's run_capped.
+an output cap (AGENTS.md rule 3, CONTRACT.md). Also a small
+thread pool for many runs. Copied in spirit from rush00's turnin_run.
 """
 
 import os
@@ -16,7 +16,7 @@ READ_CHUNK_BYTES = 65536
 DRAIN_JOIN_S = 2
 
 
-def run_capped(cmd, cwd, timeout_ms, env=None, cap_bytes=RUN_CAP_BYTES):
+def turnin_run(cmd, cwd, timeout_ms, env=None, cap_bytes=RUN_CAP_BYTES):
     """-> {"stdout", "stderr" (bytes, capped), "exit", "signal", "timed_out",
     "over_cap", "time_ms", "error"}. Never raises for the program's fault."""
     result = {"stdout": b"", "stderr": b"", "exit": None, "signal": None,
@@ -63,7 +63,7 @@ def run_capped(cmd, cwd, timeout_ms, env=None, cap_bytes=RUN_CAP_BYTES):
     return result
 
 
-def run_many(jobs, worker):
+def turnin_run_many(jobs, worker):
     """worker(job) for every job, at most POOL_WORKERS at a time, in order."""
     with ThreadPoolExecutor(max_workers=POOL_WORKERS) as pool:
         return list(pool.map(worker, jobs))

@@ -1,11 +1,12 @@
-"""Norminette on the turn-in's .c and .h (PLAN.md §6 step 4). Output parsing
+"""Norminette on the turn-in's .c and .h. Output parsing
 follows rush00's _norm; checked on norminette 3.3.59 (PROOF-8).
 """
 
+import os
 import re
 import shutil
 
-from .judge_process import run_capped
+from .turnin_process import turnin_run
 
 NORM_MS = 180_000
 NORM_ERRORS_CAP = 300
@@ -14,10 +15,11 @@ FILE_LINE = re.compile(r"^(.+?): (OK|Error)!")
 ERROR_LINE = re.compile(r"^\s*Error:\s*(\S+)\s*\(line:\s*(\d+),\s*col:\s*(\d+)\):\s*(.*)")
 
 
-def run_norm(ex_abs, ex_dir, files, flags):
+def turnin_norm(ex_abs, ex_dir, files, flags):
     """-> the "norm" part of the judge result (SHAPES)."""
     result = {"ran": False, "ok": None, "errors": [], "note": ""}
-    names = [rel.split("/")[-1] for rel in files["sources"] + files["headers"]]
+    names = [os.path.relpath(rel, ex_dir)
+             for rel in files["sources"] + files["headers"]]
     # 1. the tool and something to check
     if shutil.which("norminette") is None:
         result["note"] = "norminette not installed: skipped"
@@ -26,10 +28,10 @@ def run_norm(ex_abs, ex_dir, files, flags):
         result["note"] = "no .c or .h files: nothing to check"
         return result
     # 2. run, without the flags if this norminette doesn't know them (rush00)
-    r = run_capped(["norminette"] + list(flags) + names, ex_abs, NORM_MS)
+    r = turnin_run(["norminette"] + list(flags) + names, ex_abs, NORM_MS)
     out = ANSI.sub("", (r["stdout"] + r["stderr"]).decode("utf-8", "replace"))
     if flags and (r["exit"] not in (0, 1) or "usage" in out.lower()[:200]):
-        r = run_capped(["norminette"] + names, ex_abs, NORM_MS)
+        r = turnin_run(["norminette"] + names, ex_abs, NORM_MS)
         out = ANSI.sub("", (r["stdout"] + r["stderr"]).decode("utf-8", "replace"))
         result["note"] = "norminette rejected the flags: ran without them"
     if r["timed_out"] or r["error"]:

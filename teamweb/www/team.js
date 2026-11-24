@@ -1,15 +1,14 @@
-/* team.js: the team page (CONTRACT.md B3): the strip, the four part cards,
-   the runs by group with the diagnosis line, the 3D view (sky3d.js), and
+/* team.js: the team page (CONTRACT.md B3): the strip, the part cards,
+   the runs by group with the diagnosis line, the show view (tool.js), and
    the source + call graph. Reads /api/team/<name> and /api/source/<name>. */
 
 "use strict";
 
 const TEAM_POLL_MS = 2000;
 const TEAM_ARGV_CAP = 48;
-const TEAM_BROKEN_SHOWN = 4;
 
 const team = {name: decodeURIComponent(location.pathname.slice(6)),
-	made_at: null, names: {}, catalog: {}, files: {}, sky: null,
+	made_at: null, names: {}, catalog: {}, files: {}, show: null,
 	deck: "defense"};
 
 async function team_load()
@@ -27,7 +26,7 @@ async function team_load()
 		return;
 	}
 	page_q("#name").textContent = data.name;
-	document.title = "Rush01 · " + data.name;
+	document.title = TOOL.title + " · " + data.name;
 	team_status(data);
 	/* 2. draw the report once per evaluation */
 	const report = data.report;
@@ -83,7 +82,7 @@ function team_render(report)
 		+ `<span class="n ${sh.cls}" title="${page_esc(sh.small)}">${page_esc(sh.text)}</span>`
 		+ "<span class=\"lbl\" title=\"our own bank, not the eval sheet\">EXTRA</span>"
 		+ `<span class="n x">${x.pass}/${x.pass + x.fail}</span>`;
-	/* 2. the gates, the hero (3D + loadout), the deck */
+	/* 2. the gates, the hero (show + loadout), the deck */
 	for (const id of ["#gatebox", "#hero", "#deck-tabs", "#sheet", "#strip",
 		"#parts", "#runs", "#source"])
 		page_q(id).hidden = false;
@@ -98,7 +97,7 @@ function team_render(report)
 	page_q("#runs").innerHTML = team_runs(judge);
 	team_deck_counts(report, x);
 	team_deck(team.deck);
-	team.sky = sky_mount(page_q("#skybox"), judge.runs);
+	team.show = TOOL.show_mount(page_q("#showbox"), judge.runs, report);
 	team_source();
 	/* 3. the names of the "also" entries come from the catalog */
 	team_catalog();
@@ -132,13 +131,13 @@ function team_gate_list(report)
 	/* 3. build */
 	gates.push({title: "Build", goto: "strip",
 		state: judge.built ? "ok" : "stop",
-		text: judge.built ? "builds with -Wall -Wextra -Werror"
+		text: judge.built ? TOOL.build_text
 			: (by.build ? by.build.text : "does not build")});
 	/* 4. allowed calls: the subject's rule, a check */
 	gates.push({title: "Allowed calls", goto: "strip",
 		state: by.forbidden ? "check" : "ok",
 		text: by.forbidden ? by.forbidden.text : "allowed functions only"});
-	/* 5. the six eliminatory tests */
+	/* 5. the eliminatory tests */
 	const e = judge.groups.evalsheet;
 	if (e && e.pass + e.fail)
 	{
@@ -170,20 +169,7 @@ function team_gate_list(report)
 			text: m ? m.note || "skipped" : "not run: re-run"});
 	}
 	/* 7. bonus */
-	const bo = judge.bonus;
-	if (bo && bo.largest_n)
-	{
-		gates.push({title: "Bonus", goto: "group:bonusN",
-			state: bo.counted ? "ok" : "na",
-			text: `up to ${bo.largest_n}x${bo.largest_n}`
-				+ (bo.counted ? "" : " · not counted")});
-	}
-	else
-	{
-		gates.push({title: "Bonus", goto: "group:bonusN", state: "na",
-			text: bo ? (Object.keys(bo.sizes).length ? "5x5 fails" : bo.note)
-				: "not run: re-run"});
-	}
+	gates.push(TOOL.bonus_gate(judge));
 	return gates;
 }
 
@@ -212,7 +198,7 @@ function team_gates(report)
 		: "Nothing stops the evaluation. Click a gate for its detail.";
 }
 
-/* ---- the loadout: hearts and the four parts, beside the 3D view ----------- */
+/* ---- the loadout: hearts and the parts, beside the show view ----------- */
 
 function team_loadout(report)
 {
@@ -277,7 +263,7 @@ function team_deck(name)
 	team.deck = TEAM_DECKS.indexOf(name) >= 0 ? name : "defense";
 	try
 	{
-		localStorage.setItem("rush01.deck", team.deck);
+		localStorage.setItem(TOOL.key + ".deck", team.deck);
 	}
 	catch (e)
 	{
@@ -358,7 +344,7 @@ function team_sheet(report)
 		out += page_stop_lines(stops);
 	else
 		out += "<p class=\"diag ok\">Preliminaries: nothing stops the evaluation.</p>";
-	/* 2. eliminatory tests: the sheet's six inputs, word for word */
+	/* 2. eliminatory tests: the sheet's inputs */
 	if (elim)
 	{
 		const total = elim.pass + elim.fail;
@@ -370,19 +356,7 @@ function team_sheet(report)
 	/* 3. malloc made to fail: the sheet's "break their program" */
 	out += `<div id="sheet-malloc">${team_malloc_fail(judge.malloc_fail)}</div>`;
 	/* 4. bonus: the largest size, counted only when all else passed */
-	if (judge.bonus && Object.keys(judge.bonus.sizes).length)
-	{
-		const b = judge.bonus;
-		const sizes = Object.entries(b.sizes).map(function (kv)
-		{
-			return `${kv[0]}x${kv[0]} ${kv[1]}`;
-		}).join(" · ");
-
-		out += `<p class="diag ${b.counted && b.largest_n ? "ok" : "na"}">Bonus: `
-			+ (b.largest_n ? `up to ${b.largest_n}x${b.largest_n}` : "none")
-			+ (b.note ? ` · ${page_esc(b.note)}` : "")
-			+ `</p><p class="hint">${page_esc(sizes)}</p>`;
-	}
+	out += TOOL.bonus_html(judge.bonus);
 	/* 5. lines to ask about (the sheet's Explanation) */
 	if (ask.length)
 	{
@@ -573,12 +547,12 @@ function team_norm(norm)
 		+ "</ul></details>";
 }
 
-/* ---- the four part cards ------------------------------------------------- */
+/* ---- the part cards ------------------------------------------------- */
 
 function team_part(part, v, i)
 {
 	const cls = page_conf_class(v.confidence);
-	const tilt = ["r1", "r2", "r3", "r2"][i];
+	const tilt = ["r1", "r2", "r3", "r2"][i % 4];
 	let head = "";
 	let body = "";
 
@@ -720,9 +694,7 @@ function team_runs(judge)
 	{
 		const t = judge.timing;
 		out += `<p class="hint">slowest: <code>${page_esc(t.slowest_id)}</code> `
-			+ `${t.slowest_ms} ms`
-			+ (t.slow4_over_ok4 !== null && t.slow4_over_ok4 !== undefined
-				? ` · slow4 / ok4 = ${t.slow4_over_ok4}x` : "") + "</p>";
+			+ `${t.slowest_ms} ms` + page_esc(TOOL.timing_text(t)) + "</p>";
 	}
 	/* 3. one folded table per group, open when something failed */
 	for (const run of judge.runs)
@@ -778,27 +750,18 @@ function team_run_row(run)
 			return "\"" + page_visible(a, TEAM_ARGV_CAP) + "\"";
 		}).join(" ");
 	}
-	/* 2. the clues it breaks, the first few */
-	if (run.broken.length)
-	{
-		const shown = run.broken.slice(0, TEAM_BROKEN_SHOWN).map(function (b)
-		{
-			return `${b.side} ${b.index + 1}: want ${b.want}, seen ${b.seen}`;
-		});
-		if (run.broken.length > TEAM_BROKEN_SHOWN)
-			shown.push("…");
-		why += `<div class="broken">${page_esc(shown.join(" · "))}</div>`;
-	}
+	/* 2. what the rush itself adds */
+	why += TOOL.run_why(run);
 	if (run.stderr)
 	{
 		why += `<div class="hint">stderr: `
 			+ `${page_esc(page_visible(run.stderr, 80))}</div>`;
 	}
-	/* 3. a button to look at it in 3D, when it is a puzzle */
-	if (sky_clues_from_argv(run.argv))
+	/* 3. a button to look at it in the show view */
+	if (TOOL.can_show(run))
 	{
-		view = `<button class="btn small" type="button" data-sky="`
-			+ `${page_esc(run.id)}" title="show in the 3D view">3D</button>`;
+		view = `<button class="btn small" type="button" data-show="`
+			+ `${page_esc(run.id)}" title="show in the view above">${TOOL.show_word}</button>`;
 	}
 	return `<tr class="v-${cls}"><td><code>${page_esc(run.id)}</code></td>`
 		+ `<td><span class="st ${cls}">${page_esc(run.verdict)}</span></td>`
@@ -928,11 +891,11 @@ function team_click(ev)
 			+ "-src"));
 		return;
 	}
-	/* 4. a run's 3D button */
-	const sky = ev.target.closest("[data-sky]");
-	if (sky && team.sky)
+	/* 4. a run's show button */
+	const show = ev.target.closest("[data-show]");
+	if (show && team.show)
 	{
-		sky_show(team.sky, sky.dataset.sky);
+		TOOL.show_run(team.show, show.dataset.show);
 		page_q("#hero").scrollIntoView({block: "start"});
 		return;
 	}
@@ -951,7 +914,7 @@ function team_main()
 	page_theme();
 	try
 	{
-		team.deck = localStorage.getItem("rush01.deck") || "defense";
+		team.deck = localStorage.getItem(TOOL.key + ".deck") || "defense";
 	}
 	catch (e)
 	{

@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" style="--part-cols:1fr 1fr 1.6fr 1fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rush01 · team</title>
 <link rel="stylesheet" href="/www/notebook.css">
-<link rel="stylesheet" href="/www/rush01.css">
+<link rel="stylesheet" href="/www/team.css">
 <link rel="stylesheet" href="/www/game.css">
 </head>
 <body>
@@ -31,7 +31,7 @@
     <p class="gates-note" id="gates-note"></p>
   </section>
   <div class="hero" id="hero" hidden>
-    <section id="sky" class="card"><span class="tape c"></span><h3>Their output, in 3D</h3><div id="skybox"></div></section>
+    <section id="show" class="card"><span class="tape c"></span><h3>Their output, in 3D</h3><div id="showbox"></div></section>
     <aside id="loadout" class="card r2 loadout"></aside>
   </div>
   <nav class="deck-tabs" id="deck-tabs" hidden>
@@ -50,9 +50,11 @@
   </div>
 </main>
 </div>
+<script src="/www/tool.js"></script>
 <script src="/www/page.js"></script>
 <script src="/www/sky3d.js"></script>
 <script src="/www/demos_gen.js"></script>
-<script src="/www/demos_ui.js"></script>
+<script src="/www/demo_play.js"></script>
+<script src="/www/demos_draw.js"></script>
 <script src="/www/team.js"></script>
 </body></html>

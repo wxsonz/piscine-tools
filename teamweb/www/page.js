@@ -1,13 +1,13 @@
-/* page.js: what both rush01 pages need: escaping, the JSON api, the toast,
+/* page.js: what every page needs: escaping, the JSON api, the toast,
    the paper / night toggle, the hearts, and the words that carry meaning
    (AGENTS.md rule 1). Plain script, no modules (decision 003). */
 
 "use strict";
 
 const PAGE_BUSY = ["queued", "running", "cloning"];
-const PAGE_PARTS = ["parse", "data", "solve", "print"];
-const PAGE_PART_LABEL = {parse: "Parse", data: "Data", solve: "Solve",
-	print: "Print"};
+/* what differs per rush is in its tool.js: the TOOL object (CONTRACT.md) */
+const PAGE_PARTS = TOOL.parts;
+const PAGE_PART_LABEL = TOOL.part_label;
 /* the eval sheet's eliminatory tests are the bank group "evalsheet" */
 const PAGE_GROUP_LABEL = {evalsheet: "eliminatory"};
 const PAGE_HEART = "M0 14 C-34 -12 -18 -38 0 -18 C18 -38 34 -12 0 14 Z";
@@ -156,11 +156,11 @@ function page_hearts(built, forbidden, norm)
 	let out = "";
 
 	if (built)
-		out += page_heart("full", "builds", "cc -Wall -Wextra -Werror builds");
+		out += page_heart("full", "builds", TOOL.build_text);
 	else
 		out += page_heart("broken", "no build", "the build failed");
 	if (forbidden.length === 0)
-		out += page_heart("full", "allowed only", "only write, malloc, free");
+		out += page_heart("full", "allowed only", "only " + TOOL.allowed_text);
 	else
 	{
 		out += page_heart("broken", "&#10007; " + page_esc(forbidden.join(", ")),
@@ -202,10 +202,9 @@ function page_diagnosis_line(diag)
 		failures = diag.all[0].failures;
 	if (failures === 0)
 	{
-		return {cls: "na", text: "nothing to explain: no wrong grid and no "
-			+ "Error on a valid puzzle"};
+		return {cls: "na", text: TOOL.nothing_to_explain};
 	}
-	return {cls: "na", text: `no known misreading fits the ${failures} `
+	return {cls: "na", text: `no known ${TOOL.mistake_word} fits the ${failures} `
 		+ "failures"};
 }
 
@@ -218,11 +217,9 @@ function page_run_output(run)
 		return "crashed (" + run.signal + ")";
 	if (run.stdout === "Error\n")
 		return "Error";
-	if (run.grid)
-		return `grid ${run.grid.length}x${run.grid.length}`;
 	if (run.stdout === "")
 		return "nothing";
-	return "unparsed output";
+	return TOOL.run_output(run);
 }
 
 /* stdout with the invisible made visible: spaces at line ends, newlines */
@@ -266,7 +263,7 @@ function page_stop_lines(stops)
 /* ---- the eval sheet's outcome: the headline of a team ------------------- */
 
 /* short words for the stops, so a badge stays one line */
-const PAGE_STOP_WORD = {no_ex_dir: "no ex00", no_sources: "no .c",
+const PAGE_STOP_WORD = {no_ex_dir: "no ex00", no_sources: "no .c", no_makefile: "no Makefile",
 	norm: "norm", build: "build", eliminatory: "elim.",
 	files: "extra files", forbidden: "forbidden"};
 

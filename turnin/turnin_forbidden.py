@@ -1,4 +1,4 @@
-"""Forbidden functions (PLAN.md §6 step 3): undefined symbols of the LINKED
+"""Forbidden functions: undefined symbols of the LINKED
 binary (`nm -u`, @GLIBC_* stripped) and calls in the source to names the team
 does not define. Facts checked on gcc 16 / clang (PROOF-8): printf("Error\n")
 links as `puts` (gcc) or `printf` (clang -O0); a local `int g[4][4] = {0}`
@@ -11,7 +11,7 @@ import shutil
 
 from creader import creader_parse_file
 
-from .judge_process import run_capped
+from .turnin_process import turnin_run
 
 NM_MS = 30_000
 CRT_NAMES = {"__libc_start_main", "__cxa_finalize", "__gmon_start__",
@@ -33,7 +33,7 @@ DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)", re.M)
 IDENT = re.compile(r"[A-Za-z_]\w*")
 
 
-def check_forbidden(copy_abs, files, binary_abs, allowed):
+def turnin_forbidden(copy_abs, files, binary_abs, allowed):
     """-> the "forbidden" part of the judge result (SHAPES). binary_abs is
     None when the build failed (then only the source half runs)."""
     names = []
@@ -100,7 +100,7 @@ def check_forbidden(copy_abs, files, binary_abs, allowed):
 
 def _undefined_symbols(binary_abs, cwd):
     """Names from `nm -u`, version suffixes (@GLIBC_2.2.5) stripped, in order."""
-    r = run_capped(["nm", "-u", binary_abs], cwd, NM_MS)
+    r = turnin_run(["nm", "-u", binary_abs], cwd, NM_MS)
     syms = []
     for line in r["stdout"].decode("utf-8", "replace").split("\n"):
         parts = line.split()

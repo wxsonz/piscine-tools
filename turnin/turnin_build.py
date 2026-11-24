@@ -1,18 +1,17 @@
-"""Build the copied turn-in (PLAN.md §6 step 2; the sanitizer build of step 6
-uses the same function). first_error is copied from rush00.
+"""Build the copied turn-in. turnin_first_error is copied from rush00.
 """
 
 import os
 import re
 
-from .judge_process import run_capped
+from .turnin_process import turnin_run
 
 BUILD_MS = 120_000
 BUILD_LOG_CAP = 8000
 ANSI = re.compile(r"\x1b\[[0-9;]*[mK]")
 
 
-def build_binary(ex_abs, cmd_head, sources, binary):
+def turnin_build(ex_abs, cmd_head, sources, binary):
     """cmd_head + sources, in ex_abs; -> (built, build_log). The log starts
     with the first error line, then the whole compiler output (capped)."""
     # 1. never run a binary the team handed in
@@ -22,7 +21,7 @@ def build_binary(ex_abs, cmd_head, sources, binary):
     if not sources:
         return False, "no .c files to build"
     # 2. compile
-    r = run_capped(cmd_head + sources, ex_abs, BUILD_MS)
+    r = turnin_run(cmd_head + sources, ex_abs, BUILD_MS)
     log = ANSI.sub("", (r["stdout"] + r["stderr"]).decode("utf-8", "replace"))
     if r["error"]:
         return False, f"could not start the compiler: {r['error']}"
@@ -31,11 +30,11 @@ def build_binary(ex_abs, cmd_head, sources, binary):
     built = r["exit"] == 0 and os.path.isfile(out_abs)
     if built:
         return True, log[:BUILD_LOG_CAP]
-    head = first_error(log) or f"the compiler exited with {r['exit']} and no message"
+    head = turnin_first_error(log) or f"the compiler exited with {r['exit']} and no message"
     return False, head + "\n\n" + log[:BUILD_LOG_CAP]
 
 
-def first_error(log):
+def turnin_first_error(log):
     lines = [line for line in log.split("\n") if line.strip()]
     for line in sorted(lines, key=lambda line: (
             line.startswith("collect2"),

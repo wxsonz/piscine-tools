@@ -127,7 +127,7 @@ async function check_load(browser, errors, facts)
 				diag: diag ? diag.textContent : "",
 				groups: document.querySelectorAll("details.group").length,
 				boxes: document.querySelectorAll(".sky-box").length,
-				sky_empty: Boolean(document.querySelector("#skybox .empty")),
+				sky_empty: Boolean(document.querySelector("#showbox .empty")),
 				files: document.querySelectorAll("#source .pane").length,
 				graph: Boolean(document.querySelector("#source svg.graph")),
 				gates: Array.from(document.querySelectorAll("#gates .gate"))
@@ -178,14 +178,14 @@ async function check_sky(browser, errors, facts)
 	facts.lines = await page.evaluate(function ()
 	{
 		const out = [];
-		const counts = sky_counts(team.sky.grid);
+		const counts = sky_counts(team.show.grid);
 		for (const chip of document.querySelectorAll(".sky-board .sky-clue"))
 		{
 			chip.click();
 			const k = Number(chip.dataset.k);
 			out.push({
 				k: k,
-				want: team.sky.clues[k],
+				want: team.show.clues[k],
 				count: counts[k],
 				shown: chip.querySelector(".cnt").textContent,
 				seen: document.querySelectorAll(".sky-box.seen").length,
@@ -216,7 +216,7 @@ async function check_sky(browser, errors, facts)
 			visible: !document.querySelector(".sky-flat").hidden,
 			cells: document.querySelectorAll(".sky-cell[data-r]").length,
 			seen: document.querySelectorAll(".sky-cell.seen").length,
-			count: sky_counts(team.sky.grid)[0]
+			count: sky_counts(team.show.grid)[0]
 		};
 	});
 	/* 5. a run with no grid: the output is written, no blocks */

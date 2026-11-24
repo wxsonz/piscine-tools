@@ -19,7 +19,7 @@ sys.path[:] = [ROOT] + [p for p in sys.path
 
 from check import check_flags, check_open_repo, check_rules  # noqa: E402
 
-ROOT_TESTS = ["check", "creader", "cview", "ctrace", "gitclone"]
+ROOT_TESTS = ["check", "creader", "cview", "ctrace", "gitclone", "turnin", "teamweb"]
 TOOLS = ["rush00", "rush01", "rush02"]
 
 

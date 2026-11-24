@@ -44,7 +44,7 @@
 /* ---- team page: hero stage (3D) + loadout -------------------------------- */
 .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);gap:30px;align-items:start;margin-top:30px}
 @media (max-width:1080px){.hero{grid-template-columns:1fr}}
-.hero #sky{margin:0}
+.hero #show{margin:0}
 .hero .sky-scene{height:470px}
 .loadout{margin:0}
 .loadout .hearts{gap:12px;margin:4px 0 6px}

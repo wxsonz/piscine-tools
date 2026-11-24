@@ -1,6 +1,6 @@
 """The teams: every folder in repo_dir_abs, its evaluation state, the queue
 and worker that evaluate it, and the mtime scan (CONTRACT.md B1, B2, B5).
-Shape copied from rush00/tool/web.py (App), adapted to the rush01 app dict.
+Shape copied from rush00/tool/web.py (App), adapted to the app dict.
 """
 
 import base64
@@ -16,7 +16,6 @@ import traceback
 TEAM_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@+-]{0,80}$")
 GIT_URL = re.compile(r"^(https?://|ssh://|git@)[^\s'\"]+$")
 BUSY = ("queued", "running", "cloning")
-PARTS = ("parse", "data", "solve", "print")
 SETTLE_NS = 1_500_000_000       # a folder still being copied in waits this long
 SCAN_EVERY_S = 2
 WALK_CAP = 5000                 # files looked at per team by the scan (FLOW-3)
@@ -28,8 +27,9 @@ STATE_FILE = ".web_state.json"  # web's own: team -> signature last evaluated
 class Teams:
     """One per server. Every field below is written only by these methods."""
 
-    def __init__(self, app):
+    def __init__(self, app, parts):
         self.app = app
+        self.part_names = parts
         self.repo = app["repo_dir_abs"]
         self.reports = app["report_dir_abs"]
         self.status = {}        # team -> queued | running | done | error
@@ -167,7 +167,7 @@ class Teams:
                 status = "done" if report is not None else "new"
             summary = None
             if report is not None:
-                summary, bad = teams_summary(report)
+                summary, bad = teams_summary(report, self.part_names)
                 if bad:
                     error = (error + "\n" if error else "") + bad
             teams.append({"name": name, "status": status, "error": error,
@@ -300,7 +300,7 @@ def teams_signature(path):
     return newest
 
 
-def teams_summary(report):
+def teams_summary(report, part_names):
     """The few report fields a dashboard card shows (SHAPES "report").
     Returns (summary, None), or (None, why) when the report doesn't match
     the shape: an old or broken file is named, never guessed at."""
@@ -308,10 +308,10 @@ def teams_summary(report):
         judge = report["judge"]
         detect = report["detect"]
         parts = {}
-        for part in PARTS:
+        for part in part_names:
             v = detect["parts"][part]
             parts[part] = {"id": v["id"], "name": v["name"],
-                           "confidence": v["confidence"], "tier": v["tier"],
+                           "confidence": v["confidence"], "tier": v.get("tier"),
                            "also": v.get("also") or []}
         runs = {"pass": 0, "fail": 0, "info": 0}
         for run in judge["runs"]:

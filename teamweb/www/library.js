@@ -1,6 +1,6 @@
 /* library.js: the /library page (CONTRACT.md B8): lists every catalog entry
    grouped by part/tier, plays its preset demo, and offers side-by-side compare
-   mode for any two solving approaches on the same puzzle. */
+   mode for any two approaches of one part on the same puzzle. */
 
 "use strict";
 
@@ -45,9 +45,9 @@ async function lib_main()
 	{
 		lib_set_mode("compare");
 	};
-	/* 4. pick entry from URL hash, or the first solving entry */
+	/* 4. pick entry from URL hash, or the tool's first one */
 	const hash = decodeURIComponent((location.hash || "").slice(1)).replace(".", "_");
-	const start = lib.by_demo[hash] || lib.by_demo["solve_bt_clue_line"]
+	const start = lib.by_demo[hash] || lib.by_demo[TOOL.demo.first]
 		|| lib.catalog[0];
 	if (start)
 		lib_select(start);
@@ -75,6 +75,13 @@ function lib_set_mode(mode)
 		if (lib.cmp_right)
 			demo_stop(lib.cmp_right);
 	}
+}
+
+function lib_tier(e)
+{
+	if (e.tier === null || e.tier === undefined)
+		return "";
+	return `T${e.tier} · `;
 }
 
 function lib_key(e)
@@ -276,12 +283,12 @@ function lib_init_compare()
 {
 	const solvers = lib.catalog.filter(function (e)
 	{
-		return e.part === "solve";
+		return e.part === TOOL.demo.compare_part;
 	});
 	const opts = solvers.map(function (e)
 	{
 		const key = (e.demo || e.id).replace(".", "_");
-		return `<option value="${page_esc(key)}">T${e.tier} · ${page_esc(e.name)}</option>`;
+		return `<option value="${page_esc(key)}">${lib_tier(e)}${page_esc(e.name)}</option>`;
 	}).join("");
 	const left = page_q("#cmp-left");
 	const right = page_q("#cmp-right");
@@ -289,15 +296,15 @@ function lib_init_compare()
 
 	left.innerHTML = opts;
 	right.innerHTML = opts;
-	left.value = lib.by_demo["solve_bt_unique"] ? "solve_bt_unique"
+	left.value = lib.by_demo[TOOL.demo.left] ? TOOL.demo.left
 		: (solvers[0] ? (solvers[0].demo || solvers[0].id).replace(".", "_") : "");
-	right.value = lib.by_demo["solve_bt_clue_line"] ? "solve_bt_clue_line"
+	right.value = lib.by_demo[TOOL.demo.right] ? TOOL.demo.right
 		: (solvers[1] ? (solvers[1].demo || solvers[1].id).replace(".", "_") : left.value);
 	puz.innerHTML = DEMO_PUZZLES.map(function (p)
 	{
 		return `<option value="${page_esc(p.id)}">${page_esc(p.label)}</option>`;
 	}).join("");
-	puz.value = "asym";
+	puz.value = TOOL.demo.sample;
 
 	left.onchange = lib_mount_compare;
 	right.onchange = lib_mount_compare;
@@ -435,7 +442,7 @@ function lib_race_tick()
 			const fewer = both && other && !st.capped
 				&& (other.capped || st.total < other.total);
 			done = `<span class="vs-done${st.solved ? "" : " end"}${fewer ? " vs-first" : ""}">`
-				+ `${st.solved ? "SOLVED" : "ENDED"} · ${st.total}${st.capped ? "+" : ""} steps`
+				+ `${st.solved ? TOOL.demo.done_word : "ENDED"} · ${st.total}${st.capped ? "+" : ""} steps`
 				+ `${fewer ? " · fewer steps" : ""}</span>`;
 		}
 		const box = page_q(`#vs-${k}-done`);

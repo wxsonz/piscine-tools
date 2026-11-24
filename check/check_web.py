@@ -7,7 +7,7 @@ KNR = re.compile(r"(\)|\belse|\bdo|\btry|\bfinally|=>)\s*\{\s*(//.*)?$")
 CAMEL = re.compile(r"\b(?:function|const|let|var)\s+([a-z]+[A-Z]\w*)")
 REMOTE = re.compile(r"(?:src|href)=[\"']https?://|@import\s+url\(.?https?:"
                     r"|url\([\"']?https?:")
-TOOLS_WITH_JS_STYLE = ("rush01/", "rush02/")
+TOOLS_WITH_JS_STYLE = ("rush01/", "rush02/", "teamweb/")
 
 
 def web_style(repo):

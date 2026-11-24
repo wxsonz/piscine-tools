@@ -1,5 +1,5 @@
 """The turn-in on disk: find ex00/, list and flag its files, copy the team to
-the work dir (PLAN.md §3, §6 step 1; judge/CONTRACT.md B1, B2).
+the work dir.
 """
 
 import os
@@ -13,10 +13,10 @@ BINARY_MAGICS = (b"\x7fELF", b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe",
 TEST_NAME = re.compile(r"test", re.I)
 
 
-def find_ex_dir(team_abs, want):
+def turnin_find_ex_dir(team_abs, want):
     """-> (ex_dir relative to the team, no_ex_dir). The shallowest `want`
     directory at depth <= 2 wins, one holding .c files first (rush00's
-    find_ex_dir order); none -> (".", True): the root is judged."""
+    turnin_find_ex_dir order); none -> (".", True): the root is judged."""
     cands = []
     # 1. every `want` directory, hidden ones skipped
     for dirpath, dirnames, _ in os.walk(team_abs):
@@ -34,8 +34,13 @@ def find_ex_dir(team_abs, want):
     return cands[0][2], False
 
 
-def list_files(team_abs, ex_dir, want):
-    """-> the "files" part of the judge result (SHAPES), minus no_ex_dir."""
+def turnin_list_files(team_abs, ex_dir, want, extra_names=None):
+    """-> {"sources", "headers", "flagged"}, paths relative to the team.
+    extra_names None: only the top of the turn-in counts (`cc *.c`). A list:
+    a Makefile project, read with its folders; files with those names (or
+    matching "*.dict" style endings) are expected there too."""
+    if extra_names is not None:
+        return _list_tree(team_abs, ex_dir, want, extra_names)
     ex_abs = os.path.join(team_abs, ex_dir)
     sources = []
     headers = []
@@ -58,7 +63,7 @@ def list_files(team_abs, ex_dir, want):
     return {"sources": sources, "headers": headers, "flagged": flagged}
 
 
-def copy_team(team_abs, work_abs):
+def turnin_copy(team_abs, work_abs):
     """Copy the team (without .git) into work_abs/team; -> that path.
     Symlinks stay links, so nothing outside the team is copied."""
     dst = os.path.join(work_abs, "team")
@@ -67,6 +72,38 @@ def copy_team(team_abs, work_abs):
     shutil.copytree(team_abs, dst, symlinks=True,
                     ignore=shutil.ignore_patterns(".git"))
     return dst
+
+
+def _list_tree(team_abs, ex_dir, want, extra_names):
+    """turnin_list_files for a Makefile project: every folder of the turn-in."""
+    sources = []
+    headers = []
+    flagged = []
+    ex_abs = os.path.join(team_abs, ex_dir)
+    # 1. every file of the turn-in, hidden folders only flagged
+    for dirpath, dirnames, filenames in os.walk(ex_abs):
+        for name in sorted(dirnames):
+            if name.startswith(".") and name != ".git":
+                rel = os.path.relpath(os.path.join(dirpath, name), team_abs)
+                flagged.append({"path": rel + "/", "why": "hidden directory"})
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+        for name in sorted(filenames):
+            path = os.path.join(dirpath, name)
+            rel = os.path.relpath(path, team_abs)
+            if name.endswith(".c"):
+                sources.append(rel)
+            elif name.endswith(".h"):
+                headers.append(rel)
+            expected = any(name == x or (x.startswith("*")
+                                         and name.endswith(x[1:]))
+                           for x in extra_names)
+            why = "" if expected else _flag_reason(name, path)
+            if why:
+                flagged.append({"path": rel, "why": why})
+    # 2. files outside the turn-in dir
+    if ex_dir != ".":
+        flagged += _outside_files(team_abs, ex_dir, want)
+    return {"sources": sources, "headers": headers, "flagged": flagged}
 
 
 def _has_c_files(dir_abs):

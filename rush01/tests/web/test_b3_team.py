@@ -32,9 +32,9 @@ class TestB3Team(unittest.TestCase):
         code, body = F.fake_get(self.base + "/team/c01")
         self.assertEqual(code, 200)
         for part in (b"team.js", b"sky3d.js", b'id="parts"', b'id="runs"',
-                     b'id="sky"', b'id="source"', b'id="strip"'):
+                     b'id="show"', b'id="source"', b'id="strip"'):
             self.assertIn(part, body)
-        for name in ("page.js", "team.js", "sky3d.js", "rush01.css",
+        for name in ("page.js", "team.js", "sky3d.js", "team.css",
                      "notebook.css"):
             code, _ = F.fake_get(self.base + "/www/" + name)
             self.assertEqual(code, 200, name)

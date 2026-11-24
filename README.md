@@ -11,7 +11,8 @@ Rules before each commit (optional, once per clone):
 Layout:
 - `check/`: check the repo against the Code Book
 - `creader/`: read Norm-style C; `cview/`: draw it; `ctrace/`: trace it (gdb)
-- `gitclone/`: get a team from a git URL
+- `gitclone/`: get a team from a git URL; `turnin/`: build and check it
+- `teamweb/`: the dashboard and team pages of rush01 and rush02
 - `look/`: fonts and style sheets every tool shares
 - `rush00/`, `rush01/`, `rush02/`: one tool per rush: `tool/`, `tests/`
 - `tests/`: the tests of the root folders

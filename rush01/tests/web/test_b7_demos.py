@@ -115,10 +115,10 @@ class TestB8RoutesAndBrowser(unittest.TestCase):
             base = F.fake_serve(fake["app"])
             code, body = F.fake_get(base + "/library")
             self.assertEqual(code, 200)
-            for tok in (b"library.js", b"demos_gen.js", b"demos_ui.js",
+            for tok in (b"library.js", b"demos_gen.js", b"demo_play.js",
                         b"sky3d.js", b"preset"):
                 self.assertIn(tok, body)
-            for asset in ("demos_gen.js", "demos_ui.js", "library.js"):
+            for asset in ("demos_gen.js", "demo_play.js", "library.js"):
                 ac, _ = F.fake_get(base + "/www/" + asset)
                 self.assertEqual(ac, 200, asset)
 

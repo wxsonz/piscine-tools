@@ -258,11 +258,13 @@ function dash_flags(s)
 			+ `${x.level === "stop" ? "STOP" : "check"} `
 			+ `${page_esc(page_stop_word(x.key))}</span>`;
 	}
-	if (s.bonus && s.bonus.largest_n)
+	const bonus = TOOL.bonus_word(s.bonus);
+
+	if (bonus)
 	{
 		flags += `<span class="r-flag bonus${s.bonus.counted ? "" : " off"}" `
 			+ `title="${page_esc(s.bonus.note || "bonus counted")}">bonus `
-			+ `${s.bonus.largest_n}x${s.bonus.largest_n}</span>`;
+			+ `${page_esc(bonus)}</span>`;
 	}
 	return flags;
 }
@@ -503,7 +505,7 @@ function dash_set(key, value)
 	dash[key] = value;
 	try
 	{
-		localStorage.setItem("rush01." + key, value);
+		localStorage.setItem(TOOL.key + "." + key, value);
 	}
 	catch (e)
 	{
@@ -526,8 +528,8 @@ function dash_restore()
 
 	try
 	{
-		view = view || localStorage.getItem("rush01.view");
-		filter = localStorage.getItem("rush01.filter");
+		view = view || localStorage.getItem(TOOL.key + ".view");
+		filter = localStorage.getItem(TOOL.key + ".filter");
 	}
 	catch (e)
 	{

@@ -16,12 +16,10 @@ Kind: shell
   `clone(url) -> team_dir_abs`, `catalog` = `detect_catalog()`.
 
 ## Uses
+- `teamweb/`: `teamweb_serve`, and its shared pages; `www/tool.js` gives it
+  what is rush01 (the `TOOL` object, teamweb/CONTRACT.md).
 - The report shape (SHAPES) through `app["evaluate"]` and the JSON files in
   `report_dir_abs`; never imports `judge/` or `detect/`.
-- `creader/`: `creader_parse_file`, `creader_build_graph`; `cview/`: fragments
-  to show source + call graph.
-- `look/notebook.css` and `look/fonts/` via symlinks in `www/`
-  (read-only).
 
 ## Behaviours
 - **B1** `/` lists every folder in `repo_dir_abs` with its state (queued,
@@ -46,7 +44,7 @@ Kind: shell
 - **B5** Unknown team / bad path → 404; paths can't leave `repo_dir_abs`.
 - **B6** Pages load without JS errors on a report fixture
   (`tests/web/fixture_report.json`, made from SHAPES).
-- **B7** Preset demos (`www/demos_gen.js`, `www/demos_ui.js`): every catalog
+- **B7** Preset demos (`www/demos_gen.js`, `www/demos_draw.js`): every catalog
   entry (`parse.*`, `data.*`, `solve.*`, `print.*`) has a deterministic JS
   step generator played by one shared player (step / back / play / speed /
   reset / jump to end + step counter) and one shared renderer per part
@@ -59,7 +57,7 @@ Kind: shell
   for any two solving approaches on the same puzzle (a VS race: each
   side's step bar, and its preset step count when it ends).
 - **B9** The headline of a team is the eval sheet's outcome (`page_sheet`
-  in `www/page.js`): its first STOP, or "sheet OK" when nothing stops and
+  in teamweb): its first STOP, or "sheet OK" when nothing stops and
   the eliminatory tests pass. Our own bank (every group but `evalsheet`)
   is shown apart as "extra checks": facts to ask about, never points.
 

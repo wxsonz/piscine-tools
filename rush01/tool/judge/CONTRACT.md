@@ -15,8 +15,8 @@ Kind: edge
 
 ## Uses
 - `puzzle/`: `puzzle_check`, `puzzle_diagnose`
-- `creader/`: `creader_parse_file`, `Func.calls`, for the
-  source-call half of the forbidden check.
+- `turnin/`: building, running, the checks; this folder adds what is rush01:
+  the bank, the verdicts, the eval sheet
 
 ## Behaviours (one test each; tests build tiny C programs in a temp dir)
 - **B1** Finds `ex00/` (any depth ≤ 2, rush00's `find_ex_dir` logic); none →
