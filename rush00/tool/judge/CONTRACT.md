@@ -12,6 +12,7 @@ Kind: edge
 - `Team(path, subject, leader, rush, norm)`: `evaluate()`, `verdict()`,
   `summary(made_at)`, `entry(file)`, `cleanup()`.
 - `judge_crash_text(run)`, `judge_rows(text)`, `judge_file_id(name)`.
+- `judge_helpers(ex_abs, cfiles)`: the `.c` files compiled next to a rush.
 - `PROBE`: the size used to read a team's pattern.
 
 ## Uses
@@ -24,6 +25,8 @@ Kind: edge
 - **B1** When a team draws its rush, then it passes; a wrong one is caught (the corpus).
 - **B2** When code loops forever, then it is stopped and the case fails.
 - **B3** When the output differs, then the first difference is named.
+- **B4** When a file has its own `main()` (e.g. `main_bonus.c`), then it is
+  not a helper: it is another program, not code the rush calls.
 
 ## Rules here
 Team code is untrusted: temp dir, timeout, output cap.

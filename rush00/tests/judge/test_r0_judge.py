@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from judge import Team
+from judge import Team, judge_helpers
 from subject import Subject
 
 LOOP = "void\trush(int x, int y)\n{\n\twhile (x || y || 1)\n\t\t;\n}\n"
@@ -46,6 +46,16 @@ class TestJudge(unittest.TestCase):
         wrong = [t for t in tests if t["ok"] is False]
         self.assertTrue(wrong)
         self.assertTrue(all(t["why"] for t in wrong))
+
+    def test_b4_own_main_is_not_a_helper(self):
+        files = {"rush00.c": DRAW, "main.c": "int\tmain(void)\n{\n}\n",
+                 "ft_putchar.c": "", "ft_putstr.c": "void\tft_putstr(char *s)\n{\n}\n",
+                 "main_bonus.c": "int\tmain(int ac, char **av)\n{\n}\n"}
+        with tempfile.TemporaryDirectory(prefix="r0-judge-") as tmp:
+            for name, code in files.items():
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as fh:
+                    fh.write(code)
+            self.assertEqual(judge_helpers(tmp, sorted(files)), ["ft_putstr.c"])
 
 
 if __name__ == "__main__":

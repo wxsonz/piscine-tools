@@ -144,7 +144,7 @@ def web_app():
 
 
 def main(argv):
-    opts = {"leader": None, "rush": None, "open": False, "norm": True, "port": 4242}
+    opts = {"leader": None, "rush": None, "open": False, "norm": True, "port": 6969}
     targets = []
     it = iter(argv)
     for a in it:
@@ -155,7 +155,7 @@ def main(argv):
         elif a == "--open":
             opts["open"] = True
         elif a == "--port":
-            opts["port"] = int(next(it, "4242"))
+            opts["port"] = int(next(it, "6969"))
         elif a == "--no-norm":
             opts["norm"] = False
         elif a in ("-h", "--help"):

@@ -1,7 +1,7 @@
 # rush
 Tools that evaluate C Piscine rush projects: build, judge, explain the code.
 
-Run: `./rush00/tool/rush00 serve --open` (4242), `./rush01/tool/rush01 serve
+Run: `./rush00/tool/rush00 serve --open` (6969), `./rush01/tool/rush01 serve
 --open` (4243),
 `./rush02/tool/rush02 serve --open` (4244, provisional subject)
 Check everything: `python3 check/run.py` (`--rules`, `--quick`, `--flags`)

@@ -24,7 +24,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from creader import creader_parse_file
 from gitclone import gitclone_fetch, gitclone_is_url, gitclone_name
-from judge import Team
+from judge import Team, judge_helpers
 from subject import subject_render
 from teams import (RUSH_FILE, teams_find_ex_dir, teams_load_meta,
                    teams_save_meta)
@@ -289,8 +289,7 @@ class WebApp:
             t.cleanup()
         if not entry:
             raise ValueError(f"no rush(int x, int y)-shaped function in {rf}")
-        helpers = [f for f in files if f.endswith(".c") and not RUSH_FILE.match(f)
-                   and f not in ("main.c", "ft_putchar.c")]
+        helpers = judge_helpers(ex, [f for f in files if f.endswith(".c")])
         srcs = [f for f in ("ft_putchar.c",) if f in files] + [rf] + helpers
         res = self.app.trace(ex, srcs, entry.name, [x, y])
         res["team"], res["rush"], res["rush_file"] = name, int(rf[4:6]), rf
@@ -415,7 +414,7 @@ def web_handler(app):
     return H
 
 
-def web_serve(app, port=4242, open_browser=False):
+def web_serve(app, port=6969, open_browser=False):
     os.makedirs(app.repo_dir_abs, exist_ok=True)
     os.makedirs(app.report_dir_abs, exist_ok=True)
     state = WebApp(app, port)

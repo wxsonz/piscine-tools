@@ -58,8 +58,7 @@ class Team:
         self.files = sorted(f for f in os.listdir(self.ex) if os.path.isfile(os.path.join(self.ex, f)))
         self.cfiles = [f for f in self.files if f.endswith(".c")]
         self.rush_files = sorted(f for f in self.cfiles if RUSH_FILE.match(f))
-        self.helpers = [f for f in self.cfiles if f not in self.rush_files
-                        and f not in ("main.c", "ft_putchar.c")]
+        self.helpers = judge_helpers(self.ex, self.cfiles)
         self._turn_in()
         self._parse()
         self._norm()
@@ -426,6 +425,20 @@ class Team:
 
 def judge_file_id(fname):
     return "src-" + re.sub(r"[^A-Za-z0-9]", "-", fname)
+
+
+OWN_MAIN = re.compile(r"^\w[\w \t*]*\bmain\s*\(", re.M)
+
+
+def judge_helpers(ex_abs, cfiles):
+    """The .c files compiled next to a rush: not a rushNN.c, not main.c or
+    ft_putchar.c, and without a main() of their own (main_bonus.c taking argv
+    is another program, not a helper)."""
+    def own_main(f):
+        with open(os.path.join(ex_abs, f), errors="replace") as fh:
+            return OWN_MAIN.search(fh.read()) is not None
+    return [f for f in cfiles if not RUSH_FILE.match(f)
+            and f not in ("main.c", "ft_putchar.c") and not own_main(f)]
 
 
 def first_error(log):

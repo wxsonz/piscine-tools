@@ -23,7 +23,11 @@ def turnin_run(cmd, cwd, timeout_ms, env=None, cap_bytes=RUN_CAP_BYTES,
     stdin_abs: a file to read as standard input (None: empty)."""
     result = {"stdout": b"", "stderr": b"", "exit": None, "signal": None,
               "timed_out": False, "over_cap": False, "time_ms": 0, "error": ""}
-    # 1. start it in its own session, so the whole group can be killed
+    # 1. start it in its own session, so the whole group can be killed.
+    # No DEBUGINFOD_URLS (set on the 42 iMacs): ASan/valgrind symbolizing would
+    # fetch debug info over the network and stall past the timeout.
+    env = dict(os.environ if env is None else env)
+    env.pop("DEBUGINFOD_URLS", None)
     try:
         with open(stdin_abs or os.devnull, "rb") as stdin:
             proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=stdin,
