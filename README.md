@@ -20,3 +20,7 @@ Layout:
 - `tests/`: the tests of the root folders
 
 Rules: `AGENTS.md`. Why things are the way they are: `decisions/`.
+
+License: [MIT](LICENSE). The fonts in `look/fonts/` keep their own licenses:
+Inter, JetBrains Mono, Instrument Serif and Patrick Hand under the SIL Open
+Font License 1.1, Permanent Marker under the Apache License 2.0.
