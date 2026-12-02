@@ -1,6 +1,9 @@
 # check/run.py: the Code Book rules, the root folders' tests and the rush
 # tools' tests. --quick skips the browser checks; --no-teams skips rush00's
 # team checks, which need the local (ignored) rush00/repo.
+#
+# Arch, not Ubuntu: some tests pin facts of the current toolchain (gcc 16
+# turns `= {0}` on a big array into a memset call; Ubuntu's gcc 13 does not).
 name: check
 
 on:
@@ -12,13 +15,14 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    container:
+      image: archlinux:latest
+      # gdb (ctrace tests) needs ptrace and personality()
+      options: --cap-add=SYS_PTRACE --security-opt seccomp=unconfined
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.14"
-      - name: tools the tests use (norminette for the corpus, gdb for ctrace)
+      - name: toolchain (gcc, gdb, norminette)
         run: |
-          pip install norminette==3.3.59
-          sudo apt-get install -y -qq gdb
+          pacman -Syu --noconfirm --needed git python python-pip gcc make gdb binutils
+          pip install --break-system-packages norminette==3.3.59
+      - uses: actions/checkout@v5
       - run: python3 check/run.py --quick --no-teams
