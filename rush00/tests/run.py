@@ -3,6 +3,8 @@
 
     python3 rush00/tests/run.py              # evaluator + tracer + browser
     python3 rush00/tests/run.py --no-browser
+    python3 rush00/tests/run.py --no-teams   # only the tool's own tests (CI:
+                                             # rush00/repo is local, ignored)
     python3 rush00/tests/run.py math-03      # only teams whose name contains this
 
 Teams with a tests/expect/<team>.txt (the generated corpus) get every check;
@@ -199,10 +201,12 @@ def folder_tests():
 
 
 def main(argv):
+    folders_ok = folder_tests()
+    if "--no-teams" in argv:
+        return 0 if folders_ok else 1
     filt = [a for a in argv if not a.startswith("-")]
     names = sorted(d for d in os.listdir(TEAMS) if os.path.isdir(os.path.join(TEAMS, d))
                    and (not filt or any(f in d for f in filt)))
-    folders_ok = folder_tests()
     if not names:
         print("no teams in", TEAMS)
         return 1

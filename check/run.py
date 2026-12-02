@@ -66,6 +66,8 @@ def main(argv):
             args = ["--no-browser"] if "--quick" in argv else []
             if "--quick" in argv and name != "rush00":
                 args.append("--quick")
+            if "--no-teams" in argv and name == "rush00":
+                args.append("--no-teams")
             results[name] = run_tool(name, args)
     failed = [name for name, ok in results.items() if not ok]
     print("\nCHECK", "FAILED: " + " ".join(failed) if failed else "PASSED")
